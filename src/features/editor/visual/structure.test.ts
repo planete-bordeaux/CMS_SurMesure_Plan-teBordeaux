@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Field } from "@/lib/config/schema";
+import { computeOperations } from "@/lib/content/values";
 import { editableLists, parseItemPath, planItem } from "./structure";
 
 const base = { required: false, readonly: false, hidden: false } as const;
@@ -43,6 +44,28 @@ describe("structure : éléments de liste depuis l'aperçu", () => {
     expect(plan.op).toEqual({ op: "duplicate", source: "grill.boutons.0", list: "grill.boutons", index: 1 });
     expect(plan.undo.op).toEqual({ op: "remove", item: "grill.boutons.1" });
     expect(planItem(FIELDS, VALUES, { action: "duplicate", item: "sections.1" }, label)).toBeNull();
+  });
+
+  it("dupliquer : la copie garde les champs cachés et les clés inconnues de l'original à l'enregistrement", () => {
+    const blocs = list("blocs", obj("item", [str("texte"), { ...str("modele"), hidden: true, readonly: true }]));
+    const data = { blocs: [{ texte: "Un", modele: "m1", inconnu: 7 }, { texte: "Deux", modele: "m2" }] };
+    // Valeurs du formulaire : champs visibles + index d'origine (projectField) + clés React (withKeys).
+    const form = { blocs: [{ texte: "Un", __origin: 0, __key: "a" }, { texte: "Deux", __origin: 1, __key: "b" }] };
+    const plan = planItem([blocs], form, { action: "duplicate", item: "blocs.0" }, label)!;
+    const copy = (plan.changes[0]!.value as Record<string, unknown>[])[1]!;
+    expect(copy.__key).toBeUndefined();
+    copy.texte = "Un bis";
+    const ops = computeOperations(data, { blocs: plan.changes[0]!.value }, [blocs]);
+    expect(ops).toEqual([
+      {
+        path: ["blocs"],
+        value: [
+          { texte: "Un", modele: "m1", inconnu: 7 },
+          { texte: "Un bis", modele: "m1", inconnu: 7 },
+          { texte: "Deux", modele: "m2" },
+        ],
+      },
+    ]);
   });
 
   it("déplacer dans une liste (photos, ordre des sections) et l'annuler", () => {

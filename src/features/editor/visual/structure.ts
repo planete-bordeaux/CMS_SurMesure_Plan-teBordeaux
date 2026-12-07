@@ -1,6 +1,6 @@
 import type { Field } from "@/lib/config/schema";
 import type { Path } from "@/lib/content/document";
-import { stripInternal } from "@/lib/content/values";
+import { KEY } from "@/lib/content/values";
 import type { ListInfo, StructureOp } from "@/lib/preview/protocol";
 import { getIn } from "../form-state";
 import { shapeOf } from "./clipboard";
@@ -44,8 +44,22 @@ export type Change = { path: Path; value: unknown[] };
 export type ItemPlan = { changes: Change[]; op: StructureOp; undo: { changes: Change[]; op: StructureOp }; label: string };
 
 /** Copie d'un élément : sans clés internes, repère `id` rendu unique dans la liste d'arrivée. */
+/** Retire les clés React (__key) à toute profondeur ; withKeys en redonne de nouvelles. */
+function dropKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(dropKeys);
+  if (!value || typeof value !== "object") return value;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) if (k !== KEY) out[k] = dropKeys(v);
+  return out;
+}
+
+/**
+ * Copie d'un élément. Elle garde l'index d'origine (__origin) de l'élément copié : à l'enregistrement,
+ * computeOperations la fusionne avec l'élément du fichier, comme l'original, donc les champs cachés ou en
+ * lecture seule et les clés inconnues sont recopiés au lieu d'être remis à vide.
+ */
 function copyOf(item: unknown, into: unknown[]): unknown {
-  const copy = stripInternal(structuredClone(item));
+  const copy = dropKeys(structuredClone(item));
   if (copy && typeof copy === "object" && !Array.isArray(copy) && typeof (copy as Record<string, unknown>).id === "string") {
     const record = copy as Record<string, unknown>;
     const taken = new Set(into.map((entry) => (entry && typeof entry === "object" ? (entry as Record<string, unknown>).id : undefined)));
