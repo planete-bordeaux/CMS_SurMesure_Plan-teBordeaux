@@ -32,6 +32,16 @@ function contentSecurityPolicy(nonce: string) {
 }
 
 /** Mot de passe de pré-production (comparaison à temps constant). */
+/** Adresse publique de la requête : hôte transmis par le proxy (ou demandé), sinon APP_URL, sinon l'URL vue par Next. */
+function publicOrigin(request: NextRequest): string {
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))?.split(",")[0]?.trim();
+  if (host && /^[a-z0-9.-]+(:\d+)?$/i.test(host)) {
+    const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? request.nextUrl.protocol.replace(":", "");
+    return `${proto === "https" ? "https" : "http"}://${host}`;
+  }
+  return process.env.APP_URL || request.nextUrl.origin;
+}
+
 function preprodAuthorized(request: NextRequest, password: string) {
   const header = request.headers.get("authorization");
   if (!header?.startsWith("Basic ")) return false;
@@ -68,8 +78,9 @@ export function middleware(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((re) => re.test(pathname));
   if (!isPublic && !getSessionCookie(request, { cookiePrefix: "triaina" })) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Non connecté." }, { status: 401 });
-    // Adresse publique (derrière un proxy, l'URL de la requête peut être l'adresse interne du serveur).
-    const url = new URL("/connexion", process.env.APP_URL || request.nextUrl.origin);
+    // Derrière un proxy (Railway), l'URL de la requête vue ici est l'adresse interne du serveur (http://localhost:3000)
+    // et APP_URL n'est pas visible dans l'environnement isolé du middleware : on reprend l'hôte demandé par le navigateur.
+    const url = new URL("/connexion", publicOrigin(request));
     url.search = pathname !== "/" ? `?suite=${encodeURIComponent(pathname + search)}` : "";
     return NextResponse.redirect(url);
   }
