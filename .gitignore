@@ -31,3 +31,6 @@ coverage/
 .open-next
 .wrangler
 demo-site/dist/
+
+# réglages locaux de Claude Code
+.claude/settings.local.json
