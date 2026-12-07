@@ -19,6 +19,12 @@ const dataDir = env.DATA_DIR ?? (existsSync("/data") ? "/data" : ".data");
 mkdirSync(dataDir, { recursive: true });
 
 env.DATABASE_URL ||= `file:${join(dataDir, "cms.db")}`;
+// Sur Railway, une APP_URL locale (variable « suggérée » reprise de .env.example) casse la connexion : Better Auth
+// refuse alors l'origine réelle (« Invalid origin »). On la remplace par le domaine public.
+if (env.RAILWAY_PUBLIC_DOMAIN && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(env.APP_URL ?? "")) {
+  console.warn(`! APP_URL=${env.APP_URL} ignorée en ligne : https://${env.RAILWAY_PUBLIC_DOMAIN} utilisée. Corrigez ou supprimez cette variable.`);
+  delete env.APP_URL;
+}
 if (!env.APP_URL && env.RAILWAY_PUBLIC_DOMAIN) env.APP_URL = `https://${env.RAILWAY_PUBLIC_DOMAIN}`;
 // Secrets : en ligne, ils viennent des variables de l'hébergeur, jamais générés à côté de la base (voir scripts/lib/secrets.mjs).
 const production = env.NODE_ENV === "production" || Boolean(env.RAILWAY_ENVIRONMENT);
