@@ -1,0 +1,7 @@
+# Configuration de gitleaks (CI « Sécurité ») : règles par défaut + faux positifs connus, documentés.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Faux positif : chaîne de test « BEGIN PRIVATE KEY » sans clé réelle (test du coffre à secrets, historique compris)"
+paths = ['''src/lib/security/secret-box\.test\.ts''']

@@ -1,0 +1,23 @@
+# Offres affichées sur la page d'accueil (les plus récentes en premier).
+offres:
+  - titre: "Escapade au bord du lac"
+    description: "Deux nuits en chambre supérieure, petit-déjeuner et accès au spa."
+    prix: 420
+    jusqu_au: "2026-12-20"
+    image: /assets/medias/ponton-soir.webp
+    lien: https://reservation.example.com/hotel-demo?offre=escapade
+  - titre: "Dîner du chef"
+    description: "Menu dégustation en cinq temps, accord mets et vins de Savoie."
+    prix: 95
+    jusqu_au: "2026-11-30"
+    image: /assets/medias/restaurant.webp
+    lien: https://reservation.example.com/hotel-demo?offre=diner   # lien suivi par l'agence
+# Variantes saisonnières (le commun ci-dessus s'applique à l'hiver ; l'été remplace la liste).
+ete:
+  offres:
+    - titre: "Ponton & apéritif"
+      description: "Une soirée sur le ponton : planche de fromages de Savoie et vins du lac."
+      prix: 65
+      jusqu_au: "2026-09-30"
+      image: /assets/medias/ponton-soir.webp
+      lien: https://reservation.example.com/hotel-demo?offre=ponton

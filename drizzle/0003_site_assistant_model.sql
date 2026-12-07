@@ -1,0 +1,1 @@
+ALTER TABLE `site` ADD `assistant_model` text;

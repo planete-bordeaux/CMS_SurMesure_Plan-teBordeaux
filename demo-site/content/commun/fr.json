@@ -1,0 +1,22 @@
+{
+  "menu": [
+    {
+      "texte": "Chambres",
+      "lien": "/fr/chambres"
+    },
+    {
+      "texte": "Restaurant",
+      "lien": "/fr/restaurant"
+    },
+    {
+      "texte": "Spa",
+      "lien": "/fr/spa"
+    },
+    {
+      "texte": "Contact",
+      "lien": "/fr/contact"
+    }
+  ],
+  "bouton_reserver": "Réserver",
+  "mention": "© Hôtel Démo · Site fictif de démonstration <em>Triaina</em>"
+}

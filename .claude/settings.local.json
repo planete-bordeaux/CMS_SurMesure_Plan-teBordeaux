@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"/Users/l.l/Desktop/Triaina/Site Web \" && find . -maxdepth 4 \\\\\\( -name \".pages.yml\" -o -name \"triaina.config.yml\" -o -name \"wrangler.toml\" -o -name \"_headers\" \\\\\\) -not -path \"*/node_modules/*\" 2>/dev/null | head -20; echo \"--- refonte\"; ls \"triaina refonte\" | head -60)"
+    ]
+  }
+}

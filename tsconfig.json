@@ -1,0 +1,58 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": false,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-app.nosync/types/**/*.ts",
+    ".next-e2e.nosync/types/**/*.ts",
+    ".next.nosync/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-prodcheck.nosync/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "node_modules.nosync",
+    ".data",
+    ".data.nosync",
+    ".git.nosync",
+    ".next.nosync/cache",
+    ".next-app.nosync",
+    ".next-e2e",
+    ".next-e2e.nosync",
+    "demo-site",
+    "test-results",
+    "playwright-report"
+  ]
+}

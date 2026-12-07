@@ -1,0 +1,85 @@
+{
+  "page": "Accueil",
+  "url": "/fr/",
+  "ordre": 1,
+  "seo": {
+    "title": "Hôtel Démo — Hôtel 4 étoiles au bord du lac",
+    "description": "Au bord du lac, l'Hôtel Démo vous accueille dans 32 chambres lumineuses, un restaurant de saison et un spa ouvert sur les montagnes.",
+    "og_image": "/assets/medias/og-accueil.webp"
+  },
+  "hero": {
+    "titre": "Le lac pour horizon",
+    "accroche": "Un hôtel de 32 chambres au bord de l'eau, pensé pour ralentir : le matin sur le ponton, le soir à la table du chef.",
+    "image": "/assets/medias/lac-matin.webp"
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>Posé sur la rive ouest du lac, l'<strong>Hôtel Démo</strong> est une maison de famille devenue hôtel. On y vient pour la lumière du matin, le silence et les longues soirées d'été.</p>"
+    },
+    {
+      "id": "chambres",
+      "zone": "Bloc chambres",
+      "texte": "<p>Des chambres claires, des matières naturelles et, pour la plupart, une vue directe sur le lac.</p>"
+    },
+    {
+      "id": "restaurant",
+      "zone": "Bloc restaurant",
+      "texte": "<p>À <em>La Table du Lac</em>, le chef cuisine les poissons du lac et les légumes des fermes voisines.</p>"
+    },
+    {
+      "id": "citation",
+      "zone": "Citation",
+      "texte": "Ici, le temps<br><em>prend son temps.</em>"
+    }
+  ],
+  "images": [
+    {
+      "image": "/assets/medias/ponton-soir.webp",
+      "alt": "Le ponton de l'hôtel au coucher du soleil"
+    },
+    {
+      "image": "/assets/medias/spa.webp",
+      "alt": "Galets et eau calme au spa"
+    }
+  ],
+  "gabarit": "accueil",
+  "ete": {
+    "seo": {
+      "title": "Hôtel Démo — Été au bord du lac, ponton et terrasse"
+    },
+    "hero": {
+      "titre": "Le lac, du matin au soir",
+      "accroche": "L'été à l'Hôtel Démo : baignade depuis le ponton, déjeuners en terrasse et dîners face au soleil couchant.",
+      "image": "/assets/medias/ponton-soir.webp"
+    },
+    "textes": [
+      {
+        "id": "intro",
+        "zone": "Introduction",
+        "texte": "<p>De juin à septembre, l'<strong>Hôtel Démo</strong> vit dehors : le ponton, la terrasse du restaurant et les longues soirées au bord de l'eau.</p>"
+      },
+      {
+        "id": "chambres",
+        "zone": "Bloc chambres",
+        "texte": "<p>Des chambres claires, ouvertes sur le lac, avec balcon ou terrasse pour la plupart.</p>"
+      },
+      {
+        "id": "restaurant",
+        "zone": "Bloc restaurant",
+        "texte": "<p>À <em>La Table du Lac</em>, la terrasse ouvre dès midi : poissons du lac, salades de saison et glaces maison.</p>"
+      },
+      {
+        "id": "citation",
+        "zone": "Citation",
+        "texte": "Ici, l'été<br><em>n'a pas de fin.</em>"
+      }
+    ]
+  },
+  "hiver": {
+    "hero": {
+      "accroche": "L'hiver à l'Hôtel Démo : le calme du lac gelé, la cheminée du salon et le spa ouvert sur les montagnes."
+    }
+  }
+}

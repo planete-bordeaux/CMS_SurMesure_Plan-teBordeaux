@@ -1,0 +1,24 @@
+{
+  "page": "Contact",
+  "url": "/en/contact",
+  "ordre": 5,
+  "seo": {
+    "title": "Contact and directions — Hôtel Démo",
+    "description": "Phone, email, address and directions to Hôtel Démo. Our team answers every day from 7 am to 10 pm.",
+    "og_image": "/assets/medias/og-accueil.webp"
+  },
+  "hero": {
+    "titre": "Contact us",
+    "accroche": "A question, a special request? Write to us.",
+    "image": "/assets/medias/ponton-soir.webp"
+  },
+  "textes": [
+    {
+      "id": "acces",
+      "zone": "Accès",
+      "texte": "<p>45 minutes from Geneva airport. Free private parking.</p>"
+    }
+  ],
+  "images": [],
+  "gabarit": "contact"
+}

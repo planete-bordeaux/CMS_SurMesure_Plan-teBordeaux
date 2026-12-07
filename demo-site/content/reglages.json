@@ -1,0 +1,37 @@
+{
+  "coordonnees": {
+    "telephone": "+33 4 50 00 00 00",
+    "email": "reservation@hotel-demo.fr",
+    "adresse": "12 quai des Pêcheurs\n74000 Rive-du-Lac"
+  },
+  "horaires": [
+    {
+      "service": "Réception",
+      "horaire": "7 h – 23 h"
+    },
+    {
+      "service": "Restaurant",
+      "horaire": "12 h – 14 h · 19 h – 22 h"
+    },
+    {
+      "service": "Spa",
+      "horaire": "9 h – 20 h"
+    }
+  ],
+  "saison": {
+    "ouvert": true,
+    "reouverture": "2027-03-20"
+  },
+  "bandeau": {
+    "actif": true,
+    "texte": "Nouveau : brunch au bord de l'eau tous les dimanches",
+    "couleur": "#1f4e5f"
+  },
+  "reservation": "https://reservation.example.com/hotel-demo",
+  "reseaux": {
+    "instagram": "https://www.instagram.com/hoteldemo",
+    "facebook": "https://www.facebook.com/hoteldemo"
+  },
+  "carte_restaurant": "/assets/medias/carte-restaurant.pdf",
+  "code_analytics": "G-DEMO123"
+}

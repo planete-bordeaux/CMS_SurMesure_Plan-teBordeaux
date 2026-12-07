@@ -1,0 +1,29 @@
+{
+  "page": "Restaurant",
+  "url": "/fr/restaurant",
+  "ordre": 3,
+  "seo": {
+    "title": "La Table du Lac — restaurant de saison",
+    "description": "Poissons du lac, légumes des fermes voisines et vins de Savoie : découvrez la carte de saison de La Table du Lac, ouverte à tous.",
+    "og_image": "/assets/medias/restaurant.webp"
+  },
+  "hero": {
+    "titre": "La Table du Lac",
+    "accroche": "Une cuisine de saison, simple et précise, servie face à l'eau.",
+    "image": "/assets/medias/restaurant.webp"
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>Le restaurant est ouvert à tous, midi et soir, du mercredi au dimanche.</p>"
+    },
+    {
+      "id": "chef",
+      "zone": "Le chef",
+      "texte": "<p>Formé à Lyon puis à Genève, notre chef privilégie les produits à moins de 50 km.</p>"
+    }
+  ],
+  "images": [],
+  "gabarit": "page"
+}

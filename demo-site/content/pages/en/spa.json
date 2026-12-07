@@ -1,0 +1,24 @@
+{
+  "page": "Spa",
+  "url": "/en/spa",
+  "ordre": 4,
+  "seo": {
+    "title": "Lakeside spa and wellness — Hôtel Démo",
+    "description": "Indoor pool, sauna, hammam and treatments inspired by alpine plants: the Hôtel Démo spa is open every day.",
+    "og_image": "/assets/medias/spa.webp"
+  },
+  "hero": {
+    "titre": "The spa",
+    "accroche": "Pool, sauna and alpine plant treatments.",
+    "image": "/assets/medias/spa.webp"
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>The spa is open every day from 9 am to 8 pm. Free access for hotel guests.</p>"
+    }
+  ],
+  "images": [],
+  "gabarit": "page"
+}

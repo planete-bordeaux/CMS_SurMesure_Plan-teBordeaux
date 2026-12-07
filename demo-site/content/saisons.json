@@ -1,0 +1,17 @@
+{
+  "timezone": "Europe/Paris",
+  "mode": "auto",
+  "default": "hiver",
+  "periods": [
+    {
+      "season": "hiver",
+      "from": "12-01",
+      "to": "04-15"
+    },
+    {
+      "season": "ete",
+      "from": "04-16",
+      "to": "11-30"
+    }
+  ]
+}

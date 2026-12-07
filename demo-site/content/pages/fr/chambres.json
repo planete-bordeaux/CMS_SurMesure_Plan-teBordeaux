@@ -1,0 +1,33 @@
+{
+  "page": "Chambres & suites",
+  "url": "/fr/chambres",
+  "ordre": 2,
+  "seo": {
+    "title": "Chambres et suites avec vue sur le lac — Hôtel Démo",
+    "description": "32 chambres et suites lumineuses, de 22 à 58 m², la plupart avec vue sur le lac. Literie haut de gamme et petit-déjeuner servi en terrasse.",
+    "og_image": "/assets/medias/suite-panoramique.webp"
+  },
+  "hero": {
+    "titre": "Chambres & suites",
+    "accroche": "Dormir face au lac, se réveiller avec la montagne.",
+    "image": "/assets/medias/suite-panoramique.webp"
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>Toutes nos chambres ont été rénovées en 2025 avec des artisans de la région.</p>"
+    }
+  ],
+  "images": [
+    {
+      "image": "/assets/medias/chambre-classique.webp",
+      "alt": "Chambre classique"
+    },
+    {
+      "image": "/assets/medias/chambre-superieure.webp",
+      "alt": "Chambre supérieure"
+    }
+  ],
+  "gabarit": "liste"
+}

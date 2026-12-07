@@ -1,0 +1,24 @@
+{
+  "page": "Contact",
+  "url": "/fr/contact",
+  "ordre": 5,
+  "seo": {
+    "title": "Contact et accès — Hôtel Démo",
+    "description": "Téléphone, e-mail, adresse et plan d'accès de l'Hôtel Démo. Notre équipe vous répond tous les jours de 7 h à 22 h.",
+    "og_image": "/assets/medias/og-accueil.webp"
+  },
+  "hero": {
+    "titre": "Nous contacter",
+    "accroche": "Une question, une demande particulière ? Écrivez-nous.",
+    "image": "/assets/medias/ponton-soir.webp"
+  },
+  "textes": [
+    {
+      "id": "acces",
+      "zone": "Accès",
+      "texte": "<p>À 45 minutes de l'aéroport de Genève. Parking privé gratuit.</p>"
+    }
+  ],
+  "images": [],
+  "gabarit": "contact"
+}

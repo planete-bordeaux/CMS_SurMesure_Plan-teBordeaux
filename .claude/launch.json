@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cms",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "app",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "app"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "demo-host",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "demo:host"
+      ],
+      "port": 4321
+    }
+  ]
+}

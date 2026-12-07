@@ -1,0 +1,33 @@
+# dépendances (node_modules est un lien vers node_modules.nosync, hors iCloud)
+node_modules
+
+# Next.js
+.next/
+.next-e2e/
+*.nosync
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# données locales (base SQLite, dépôts de démo) — lien vers .data.nosync
+.data
+
+# secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# tests
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# divers
+.DS_Store
+*.log
+.vercel
+.open-next
+.wrangler
+demo-site/dist/

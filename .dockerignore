@@ -1,0 +1,19 @@
+# Jamais dans l'image : secrets, données locales, builds et dépendances de la machine.
+.env
+.env.local
+.env.*.local
+*.pem
+.git
+.git.nosync
+.data
+.data.nosync
+node_modules
+node_modules.nosync
+.next
+.next.nosync
+.next-e2e.nosync
+.next-app.nosync
+test-results
+playwright-report
+coverage
+.DS_Store

@@ -1,0 +1,227 @@
+# Configuration Triaina CMS — Hôtel Démo (site fictif de démonstration).
+# Ce fichier décrit ce que l'hôtel peut modifier lui-même depuis le CMS.
+site:
+  name: Hôtel Démo
+  url: https://www.hotel-demo.fr
+  preview_url: http://localhost:4321
+  locales: [fr, en]
+  default_locale: fr
+  locale_fallback: true          # un champ traduit vide reprend le français
+
+media:
+  dir: site/assets/medias        # dossier dans le dépôt
+  public_path: /assets/medias    # chemin écrit dans le contenu
+  max_size_mb: 10
+
+# Saisons : le site change de contenu selon la période (module optionnel).
+seasons:
+  file: content/saisons.json
+  timezone: Europe/Paris
+  list:
+    - { id: hiver, label: Hiver, color: "#7f9db4" }
+    - { id: ete, label: Été, color: "#d9a441" }
+  preview: "{url}?_season={season}"
+  seo: true                      # une saison peut devenir une page indépendante (/hiver/fr/…)
+
+content:
+  - name: pages
+    label: Pages
+    description: Les pages du site, dans chaque langue.
+    type: collection
+    path: content/pages/{locale}
+    format: json
+    label_field: page
+    create: false
+    delete: false
+    # Aperçu visuel : adresse de la page sur le site (champ « url »).
+    preview: "{url}"
+    seasonal: true
+    view:
+      columns: [page, seo.title]
+      sort: ordre
+    fields:
+      - { name: page, label: Page, type: string, readonly: true }
+      - { name: url, label: Adresse, type: string, readonly: true }
+      - { name: ordre, label: Ordre, type: number, hidden: true }
+      - name: seo
+        label: SEO
+        description: Ce qui s'affiche dans Google et lors d'un partage sur les réseaux sociaux.
+        type: object
+        fields:
+          - { name: title, label: Balise title, type: seo_title }
+          - { name: description, label: Meta description, type: seo_description }
+          - { name: og_image, label: Image de partage, type: image, description: "Idéalement 1200 × 630 pixels." }
+      - name: hero
+        label: En-tête
+        type: object
+        fields:
+          - { name: titre, label: Titre, type: string, required: true, max: 90 }
+          - { name: accroche, label: Accroche, type: text, max: 240 }
+          - { name: image, label: Photo, type: image }
+          - name: apparence
+            label: Style du titre
+            type: object
+            collapsed: true
+            fields:
+              - { name: taille, label: Taille du titre, type: number, min: 60, max: 140, step: 5, unit: "%", slider: true }
+      - name: textes
+        label: Textes
+        type: list
+        summary: "{zone}"
+        item:
+          type: object
+          fields:
+            - { name: id, type: string, hidden: true }
+            - { name: zone, label: Emplacement, type: string, readonly: true }
+            - { name: texte, label: Texte, type: richtext }
+            # Position libre (glisser l'élément dans un espace vide de l'aperçu) : décalage en px, vue ordinateur.
+            - name: decalage
+              label: Position (ordinateur)
+              type: object
+              collapsed: true
+              fields:
+                - { name: x, label: Horizontal (px), type: number }
+                - { name: y, label: Vertical (px), type: number }
+            # Style réglable (data-triaina-style) : taille du texte (poignée au coin), largeur et hauteur du bloc
+            # (poignées au milieu du bord droit et du bord bas), police et fond de la charte.
+            - name: apparence
+              label: Style
+              type: object
+              collapsed: true
+              fields:
+                - { name: taille, label: Taille du texte, type: number, min: 60, max: 200, step: 5, unit: "%", slider: true }
+                - { name: largeur, label: Largeur du bloc, type: number, min: 280, max: 1100, step: 10, unit: px, slider: true }
+                - { name: hauteur, label: Hauteur minimale du bloc, type: number, min: 0, max: 900, step: 10, unit: px, slider: true }
+                - name: police
+                  label: Police
+                  type: select
+                  options: [{ value: serif, label: Avec empattements }, { value: sans, label: Sans empattements }]
+                - name: fond
+                  label: Fond
+                  type: select
+                  options: [{ value: brume, label: Brume, color: "#eef2f6" }, { value: nuit, label: Nuit, color: "#0b1428" }]
+      - name: images
+        label: Galerie
+        type: list
+        summary: "{alt}"
+        item:
+          type: object
+          fields:
+            - { name: image, label: Photo, type: image }
+            - { name: alt, label: Texte alternatif, type: string, description: "Décrit la photo pour Google et pour les personnes malvoyantes." }
+
+  - name: chambres
+    label: Chambres
+    description: Les chambres et suites, avec leurs tarifs.
+    type: collection
+    path: content/chambres/{locale}
+    format: md
+    label_field: titre
+    create: true
+    delete: true
+    # Les chambres s'affichent toutes sur la page « Chambres ».
+    preview: /{locale}/chambres/
+    view:
+      columns: [titre, categorie, prix, vue_lac]
+      sort: prix
+    fields:
+      - { name: titre, label: Nom, type: string, required: true, max: 60 }
+      - name: categorie
+        label: Catégorie
+        type: select
+        options:
+          - { value: classique, label: Classique }
+          - { value: superieure, label: Supérieure }
+          - { value: suite, label: Suite }
+      - { name: prix, label: "Prix par nuit (€)", type: number, min: 0, step: 5 }
+      - { name: capacite, label: Personnes, type: number, min: 1, max: 6 }
+      - { name: surface, label: "Surface (m²)", type: number, min: 0 }
+      - { name: vue_lac, label: Vue sur le lac, type: boolean }
+      - { name: photo, label: Photo, type: image }
+      - name: equipements
+        label: Équipements
+        type: list
+        item: { type: string }
+      - { name: body, label: Description, type: richtext, format: markdown }
+
+  - name: offres
+    label: Offres du moment
+    type: file
+    path: content/offres.yml
+    preview: /fr/
+    seasonal: true
+    fields:
+      - name: offres
+        label: Offres
+        type: list
+        summary: "{titre}"
+        item:
+          type: object
+          fields:
+            - { name: titre, label: Titre, type: string, required: true }
+            - { name: description, label: Description, type: text }
+            - { name: prix, label: "À partir de (€)", type: number, min: 0 }
+            - { name: jusqu_au, label: "Valable jusqu'au", type: date }
+            - { name: image, label: Photo, type: image }
+            - { name: lien, label: Lien de réservation, type: url }
+
+  - name: commun
+    label: Menu et pied de page
+    type: file
+    path: content/commun/{locale}.json
+    preview: /{locale}/
+    fields:
+      - name: menu
+        label: Menu
+        type: list
+        summary: "{texte}"
+        item:
+          type: object
+          fields:
+            - { name: texte, label: Texte, type: string }
+            - { name: lien, label: Lien, type: string }
+      - { name: bouton_reserver, label: Bouton « Réserver », type: string }
+      - { name: mention, label: Mention du pied de page, type: richtext, inline: true }
+
+  - name: reglages
+    label: Coordonnées et réglages
+    type: file
+    path: content/reglages.json
+    fields:
+      - name: coordonnees
+        label: Coordonnées
+        type: object
+        fields:
+          - { name: telephone, label: Téléphone, type: string, placeholder: "+33 4 50 00 00 00" }
+          - { name: email, label: E-mail de réservation, type: email }
+          - { name: adresse, label: Adresse, type: text, rows: 2 }
+      - name: horaires
+        label: Horaires
+        type: list
+        summary: "{service} · {horaire}"
+        item:
+          type: object
+          fields:
+            - { name: service, label: Service, type: string }
+            - { name: horaire, label: Horaire, type: string }
+      - name: saison
+        label: Saison
+        type: object
+        fields:
+          - { name: ouvert, label: Hôtel ouvert, type: boolean }
+          - { name: reouverture, label: Date de réouverture, type: date }
+      - name: bandeau
+        label: Bandeau d'annonce
+        type: object
+        fields:
+          - { name: actif, label: Afficher le bandeau, type: boolean }
+          - { name: texte, label: Message, type: string, max: 120 }
+          - { name: couleur, label: Couleur, type: color }
+      - { name: reservation, label: Moteur de réservation, type: url }
+      - name: reseaux
+        label: Réseaux sociaux
+        type: object
+        fields:
+          - { name: instagram, label: Instagram, type: url }
+          - { name: facebook, label: Facebook, type: url }
+      - { name: carte_restaurant, label: Carte du restaurant (PDF), type: file, accept: [pdf] }

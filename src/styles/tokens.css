@@ -1,0 +1,107 @@
+/*
+ * Tokens du design system CMS Planète Bordeaux × Triaina — charte Bordeaux · Bordeaux Supérieur
+ * (V2, janvier 2026) : rouge Bordeaux #BF1818, neutres chauds (crémant), noir lie-de-vin #150E10 en sombre.
+ * Le moteur et les règles sont ceux de Triaina CMS (light-dark(), mélanges en oklab).
+ *
+ * - Couleurs : light-dark(clair, sombre). Le thème dépend de `color-scheme` :
+ *   html.light → clair, html.dark → sombre, html.system → préférence du système.
+ *   N'importe quel conteneur peut forcer un thème avec [data-scheme="light|dark"]
+ *   (utilisé par la page /design pour montrer les deux thèmes côte à côte).
+ * - Accent : --brand est surchargé par site (marque blanche) avec
+ *   --brand-foreground et --brand-text calculés côté serveur pour garantir le contraste AA.
+ * - Espacements : grille de 4 px (échelle Tailwind par défaut : 1 = 4 px).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Accent — valeurs par défaut (rouge Bordeaux de la charte) */
+  --brand: #bf1818;
+  --brand-foreground: #ffffff;
+  --brand-text: light-dark(#a81515, #f4a0a7);
+
+  /* Surfaces */
+  --background: light-dark(#faf8f5, #150e10);
+  --surface: light-dark(#ffffff, #1d1417);
+  --surface-2: light-dark(#f4efea, #261b1f);
+  --surface-3: light-dark(#e8e0d8, #302328);
+  --overlay: light-dark(rgb(28 19 22 / 0.32), rgb(8 3 5 / 0.66));
+
+  /* Barre de navigation d'un site : claire et lisible (lie-de-vin en thème sombre), active en rouge Bordeaux */
+  --rail: light-dark(#f7f2ed, #1a1114);
+  --rail-border: light-dark(#e8e0d8, rgb(255 255 255 / 0.07));
+  --rail-hover: light-dark(rgb(28 19 22 / 0.05), rgb(255 255 255 / 0.06));
+  --rail-field: light-dark(#ffffff, rgb(0 0 0 / 0.22));
+  --rail-text: light-dark(#2a1f22, #eee4e6);
+  --rail-muted: light-dark(#574a4e, #b9a9ad);
+  --rail-active: light-dark(rgb(191 24 24 / 0.09), rgb(191 24 24 / 0.28));
+  --rail-active-text: light-dark(#a11414, #f8c6ca);
+
+  /* Texte */
+  --foreground: light-dark(#1c1316, #eee4e6);
+  --muted-foreground: light-dark(#574a4e, #b9a9ad);
+  --subtle-foreground: light-dark(#66585c, #9e8d92); /* AA (≥ 4,5:1) sur tous les fonds */
+
+  /* Traits */
+  --border: light-dark(rgb(28 19 22 / 0.08), rgb(185 169 173 / 0.12));
+  --border-strong: light-dark(rgb(28 19 22 / 0.15), rgb(185 169 173 / 0.22));
+  --input: light-dark(rgb(28 19 22 / 0.14), rgb(185 169 173 / 0.2));
+
+  /* Accent dérivé */
+  --accent: var(--brand);
+  --accent-foreground: var(--brand-foreground);
+  --accent-text: var(--brand-text);
+  --accent-hover: light-dark(
+    color-mix(in oklab, var(--brand) 88%, black),
+    color-mix(in oklab, var(--brand) 86%, white)
+  );
+  --accent-soft: light-dark(
+    color-mix(in oklab, var(--brand) 9%, transparent),
+    color-mix(in oklab, var(--brand) 18%, transparent)
+  );
+  --accent-selection: color-mix(in oklab, var(--brand) 24%, transparent);
+  --ring: color-mix(in oklab, var(--brand) 70%, transparent);
+
+  /* Sémantique */
+  --success: light-dark(#157a3a, #4ade80);
+  --success-soft: light-dark(rgb(21 122 58 / 0.1), rgb(74 222 128 / 0.14));
+  --warning: light-dark(#a8520a, #fbbf24);
+  --warning-soft: light-dark(rgb(180 83 9 / 0.1), rgb(251 191 36 / 0.14));
+  --danger: light-dark(#d02525, #f87171);
+  --danger-soft: light-dark(rgb(208 37 37 / 0.08), rgb(248 113 113 / 0.14));
+  --danger-foreground: light-dark(#ffffff, #1a0606);
+  --info: light-dark(#1d4ed8, #7aa2ff);
+  --info-soft: light-dark(rgb(29 78 216 / 0.08), rgb(122 162 255 / 0.14));
+
+  /* Ombres (élévation) */
+  --shadow-color: light-dark(rgb(28 19 22 / 0.06), rgb(0 0 0 / 0.45));
+  --shadow-color-strong: light-dark(rgb(28 19 22 / 0.12), rgb(0 0 0 / 0.6));
+  --highlight: light-dark(rgb(255 255 255 / 0), rgb(255 255 255 / 0.045));
+  --elevation-xs: 0 1px 2px var(--shadow-color);
+  --elevation-sm: inset 0 1px 0 var(--highlight), 0 1px 2px var(--shadow-color),
+    0 2px 8px -2px var(--shadow-color);
+  --elevation-md: inset 0 1px 0 var(--highlight), 0 1px 3px var(--shadow-color),
+    0 10px 28px -8px var(--shadow-color-strong);
+  --elevation-lg: inset 0 1px 0 var(--highlight), 0 2px 6px var(--shadow-color),
+    0 28px 72px -16px var(--shadow-color-strong);
+  --elevation-focus: 0 0 0 1px var(--background), 0 0 0 3.5px var(--ring);
+
+  /* Mouvement */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+}
+
+html.light,
+[data-scheme="light"] {
+  color-scheme: light;
+}
+
+html.dark,
+[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
+html.system {
+  color-scheme: light dark;
+}

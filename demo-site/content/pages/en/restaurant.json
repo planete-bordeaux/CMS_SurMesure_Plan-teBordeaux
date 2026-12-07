@@ -1,0 +1,29 @@
+{
+  "page": "Restaurant",
+  "url": "/en/restaurant",
+  "ordre": 3,
+  "seo": {
+    "title": "La Table du Lac — seasonal restaurant",
+    "description": "Lake fish, vegetables from nearby farms and Savoie wines: discover the seasonal menu of La Table du Lac, open to all.",
+    "og_image": "/assets/medias/restaurant.webp"
+  },
+  "hero": {
+    "titre": "La Table du Lac",
+    "accroche": "Simple, precise seasonal cooking, served by the water.",
+    "image": "/assets/medias/restaurant.webp"
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>The restaurant is open to everyone, lunch and dinner, Wednesday to Sunday.</p>"
+    },
+    {
+      "id": "chef",
+      "zone": "Le chef",
+      "texte": "<p>Trained in Lyon and Geneva, our chef favours produce from within 50 km.</p>"
+    }
+  ],
+  "images": [],
+  "gabarit": "page"
+}

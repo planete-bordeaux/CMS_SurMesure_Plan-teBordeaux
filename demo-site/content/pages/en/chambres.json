@@ -1,0 +1,33 @@
+{
+  "page": "Rooms & suites",
+  "url": "/en/rooms",
+  "ordre": 2,
+  "seo": {
+    "title": "Lake view rooms and suites — Hôtel Démo",
+    "description": "32 bright rooms and suites from 22 to 58 m², most of them overlooking the lake. Premium bedding and breakfast served on the terrace.",
+    "og_image": "/assets/medias/suite-panoramique.webp"
+  },
+  "hero": {
+    "titre": "Rooms & suites",
+    "accroche": "Fall asleep facing the lake, wake up to the mountains.",
+    "image": "/assets/medias/suite-panoramique.webp"
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>All our rooms were renovated in 2025 with local craftspeople.</p>"
+    }
+  ],
+  "images": [
+    {
+      "image": "/assets/medias/chambre-classique.webp",
+      "alt": "Classic room"
+    },
+    {
+      "image": "/assets/medias/chambre-superieure.webp",
+      "alt": "Superior room"
+    }
+  ],
+  "gabarit": "liste"
+}

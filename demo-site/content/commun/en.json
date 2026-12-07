@@ -1,0 +1,22 @@
+{
+  "menu": [
+    {
+      "texte": "Rooms",
+      "lien": "/en/rooms"
+    },
+    {
+      "texte": "Restaurant",
+      "lien": "/en/restaurant"
+    },
+    {
+      "texte": "Spa",
+      "lien": "/en/spa"
+    },
+    {
+      "texte": "Contact",
+      "lien": "/en/contact"
+    }
+  ],
+  "bouton_reserver": "Book now",
+  "mention": "© Hôtel Démo · Fictional demo website by <em>Triaina</em>"
+}

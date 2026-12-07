@@ -1,0 +1,78 @@
+{
+  "page": "Home",
+  "url": "/en/",
+  "ordre": 1,
+  "seo": {
+    "title": "Hôtel Démo — 4-star lakeside hotel",
+    "description": "On the lakeshore, Hôtel Démo welcomes you with 32 bright rooms, a seasonal restaurant and a spa facing the mountains.",
+    "og_image": "/assets/medias/og-accueil.webp"
+  },
+  "hero": {
+    "titre": "The lake as your horizon",
+    "accroche": "",
+    "image": ""
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>Set on the western shore of the lake, <strong>Hôtel Démo</strong> is a family home turned hotel. Guests come for the morning light, the quiet and the long summer evenings.</p>"
+    },
+    {
+      "id": "chambres",
+      "zone": "Bloc chambres",
+      "texte": "<p>Bright rooms, natural materials and, for most of them, a direct view of the lake.</p>"
+    },
+    {
+      "id": "restaurant",
+      "zone": "Bloc restaurant",
+      "texte": "<p>At <em>La Table du Lac</em>, the chef cooks fish from the lake and vegetables from nearby farms.</p>"
+    },
+    {
+      "id": "citation",
+      "zone": "Citation",
+      "texte": "Here, time<br><em>takes its time.</em>"
+    }
+  ],
+  "images": [
+    {
+      "image": "/assets/medias/ponton-soir.webp",
+      "alt": "The hotel jetty at sunset"
+    },
+    {
+      "image": "/assets/medias/spa.webp",
+      "alt": "Pebbles and still water at the spa"
+    }
+  ],
+  "gabarit": "accueil",
+  "ete": {
+    "hero": {
+      "titre": "The lake, from morning to night"
+    },
+    "seo": {
+      "title": "Hôtel Démo — Summer on the lake, jetty and terrace"
+    },
+    "textes": [
+      {
+        "id": "intro",
+        "zone": "Introduction",
+        "texte": "<p>From June to September, <strong>Hôtel Démo</strong> lives outdoors: the jetty, the restaurant terrace and long evenings by the water.</p>"
+      },
+      {
+        "id": "chambres",
+        "zone": "Bloc chambres",
+        "texte": "<p>Bright rooms opening onto the lake, most with a balcony or terrace.</p>"
+      },
+      {
+        "id": "restaurant",
+        "zone": "Bloc restaurant",
+        "texte": "<p>At <em>La Table du Lac</em>, the terrace opens at noon: lake fish, seasonal salads and homemade ice cream.</p>"
+      },
+      {
+        "id": "citation",
+        "zone": "Citation",
+        "texte": "Here, summer<br><em>never ends.</em>"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "page": "Spa",
+  "url": "/fr/spa",
+  "ordre": 4,
+  "seo": {
+    "title": "Spa et bien-être au bord du lac — Hôtel Démo",
+    "description": "Piscine intérieure, sauna, hammam et soins inspirés des plantes alpines : le spa de l'Hôtel Démo est ouvert tous les jours.",
+    "og_image": "/assets/medias/spa.webp"
+  },
+  "hero": {
+    "titre": "Le spa",
+    "accroche": "Piscine, sauna et soins aux plantes alpines.",
+    "image": "/assets/medias/spa.webp"
+  },
+  "textes": [
+    {
+      "id": "intro",
+      "zone": "Introduction",
+      "texte": "<p>Le spa est ouvert tous les jours de 9 h à 20 h. Accès libre pour les clients de l'hôtel.</p>"
+    }
+  ],
+  "images": [],
+  "gabarit": "page"
+}

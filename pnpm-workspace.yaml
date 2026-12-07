@@ -1,0 +1,16 @@
+# Scripts d'installation autorisés (pnpm bloque les autres par défaut).
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
+
+# Correctifs de sécurité de dépendances transitives (pnpm audit --prod) :
+# - postcss figé en 8.4.31 par Next (avis GHSA sur sourceMappingURL et </style>) ;
+# - esbuild 0.18 via drizzle-kit › @esbuild-kit (avis GHSA sur le serveur de développement) ;
+# - source-map-js < 1.2.2 via postcss (GHSA-68fv-2mgg-jv7q : blocage par une source map piégée).
+minimumReleaseAgeExclude:
+  - postcss@8.5.29
+
+overrides:
+  "next>postcss": "^8.5.29"
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"
+  "source-map-js": "^1.2.2"
