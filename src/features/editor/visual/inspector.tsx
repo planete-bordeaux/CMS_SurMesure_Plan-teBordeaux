@@ -259,7 +259,8 @@ export function Inspector({
           if (!styleField || styleField.type !== "object") return null;
           return (
             <div className="border-t border-border pt-4" data-selection-style>
-              <FieldRenderer key={key} field={{ ...styleField, collapsed: false }} path={stylePath} value={getIn(values, stylePath)} />
+              {/* Style masqué du formulaire (ex. boîtes réglables d'un texte seul) : visible ici, sur l'élément sélectionné. */}
+              <FieldRenderer key={key} field={{ ...styleField, collapsed: false, hidden: false }} path={stylePath} value={getIn(values, stylePath)} />
             </div>
           );
         })()}
