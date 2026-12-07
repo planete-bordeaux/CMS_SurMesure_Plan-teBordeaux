@@ -216,7 +216,8 @@ test("éditeur visuel : cliquer, modifier en direct, écrire dans la page, copie
     await expect(page.getByRole("button", { name: "Ouvrir la page" })).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 20_000 });
   await expect(page).toHaveURL(/\/contenu\/pages\/fr\/accueil$/);
-  await page.getByRole("button", { name: "Ouvrir la page" }).click();
+  // ⌘/Ctrl + clic sur le lien (comme la pastille « Ouvrir la page ↗ » d'un élément sélectionné) : ouverture directe.
+  await frame.getByRole("link", { name: "Chambres", exact: true }).first().click({ modifiers: ["ControlOrMeta"] });
   await expect(page).toHaveURL(/\/contenu\/pages\/fr\/chambres$/, { timeout: 15_000 });
   await expect(page.getByText(/\d+ zones modifiables/)).toBeVisible({ timeout: 30_000 });
 

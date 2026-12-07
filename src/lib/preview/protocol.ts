@@ -88,7 +88,7 @@ export type BridgeMessage =
   /** Réglage de style fait dans la page (poignée de taille) : champ `name` du style `path`. */
   | { channel: typeof PREVIEW_CHANNEL; type: "style"; path: string; name: string; value: number }
   /** Lien cliqué : chemin dans le site, ou null pour un lien vers un autre site. */
-  | { channel: typeof PREVIEW_CHANNEL; type: "navigate"; path: string | null; label?: string }
+  | { channel: typeof PREVIEW_CHANNEL; type: "navigate"; path: string | null; label?: string; direct?: boolean }
   /**
    * Sélection multiple (⌘/Ctrl ou ⇧ + clic) : zones (`el`) ou blocs entiers (`item`), dans l'ordre des clics.
    * Liste vide : retour à la sélection simple.

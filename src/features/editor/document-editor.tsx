@@ -671,10 +671,15 @@ export function DocumentEditor({ siteSlug, siteName, siteUrl, seoUrl, entry, med
       }
     },
     onDropFile: (path, file) => void dropImage(path, file),
-    // Lien cliqué dans la page : une notification propose d'ouvrir la page liée (pas de navigation surprise).
-    onNavigate: (path, label) => {
+    // Lien cliqué dans la page : une notification propose d'ouvrir la page liée (pas de navigation surprise) ;
+    // pastille « Ouvrir la page » ou ⌘/Ctrl + clic : la page s'ouvre directement.
+    onNavigate: (path, label, direct) => {
       if (path === null) {
         toast(t("visual.externalLink"));
+        return;
+      }
+      if (direct) {
+        void openLinkedPage(path);
         return;
       }
       toast(t("visual.linkTo", { path: label ? `« ${label} » (${path})` : path }), {

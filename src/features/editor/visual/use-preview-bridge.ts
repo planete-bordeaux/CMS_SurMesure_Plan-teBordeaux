@@ -95,7 +95,8 @@ export function usePreviewBridge({
   /** Fichier de l'ordinateur déposé sur une image de la page. */
   onDropFile?: (path: Path, file: File) => void;
   /** Lien cliqué dans la page : chemin dans le site, ou null (autre site), et texte du lien. */
-  onNavigate: (path: string | null, label: string) => void;
+  /** direct : la personne a demandé à ouvrir la page (pastille « Ouvrir la page », ⌘/Ctrl + clic), sans confirmation. */
+  onNavigate: (path: string | null, label: string, direct: boolean) => void;
   /** Texte modifié directement dans la page (double-clic) : valeur prête pour le champ. */
   onEdit?: (path: Path, value: string) => void;
   /** ⌘C / ⌘V sur une zone de la page. */
@@ -330,7 +331,7 @@ export function usePreviewBridge({
       } else if (message.type === "offset-refused") {
         actionsRef.current.onOffsetRefused?.();
       } else if (message.type === "navigate") {
-        onNavigateRef.current(typeof message.path === "string" ? message.path : null, typeof message.label === "string" ? message.label.slice(0, 80) : "");
+        onNavigateRef.current(typeof message.path === "string" ? message.path : null, typeof message.label === "string" ? message.label.slice(0, 80) : "", message.direct === true);
       }
     };
     window.addEventListener("message", onMessage);

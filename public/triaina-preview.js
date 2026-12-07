@@ -261,11 +261,55 @@
     ".size{position:fixed;display:none;padding:2px 7px;border-radius:4px;background:#0f172a;color:#fff;font:600 11px/1.6 system-ui,-apple-system,sans-serif;pointer-events:none}" +
     // Sélection lisible sur fond sombre comme sur fond clair (liseré blanc autour du bleu).
     ".selected{outline:1px solid rgba(255,255,255,.9);outline-offset:0}" +
+    // « Ouvrir la page » : suivre le lien (bouton, carte, lien) de l'élément sélectionné.
+    ".follow{all:unset;position:fixed;display:none;cursor:pointer;pointer-events:auto;padding:4px 9px;border-radius:6px;background:#0f172a;color:#fff;font:600 11px/1.5 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(15,23,42,.3)}" +
+    ".follow:hover,.follow:focus-visible{background:#2563eb}" +
     "</style>" +
-    '<div class="box selected"></div><div class="box hover"><span class="label"></span></div><div class="resize" title="Glisser pour changer la taille"></div><div class="grip gx" title="Glisser pour changer la largeur"></div><div class="grip gy" title="Glisser pour changer la hauteur"></div><div class="size"></div>';
+    '<div class="box selected"></div><div class="box hover"><span class="label"></span></div><div class="resize" title="Glisser pour changer la taille"></div><div class="grip gx" title="Glisser pour changer la largeur"></div><div class="grip gy" title="Glisser pour changer la hauteur"></div><div class="size"></div><button type="button" class="follow" title="Ouvrir la page de ce lien dans l\u2019éditeur (ou ⌘ + clic sur le lien)">Ouvrir la page ↗</button>';
   var hoverBox = shadow.querySelector(".hover");
   var hoverLabel = shadow.querySelector(".label");
   var selectedBox = shadow.querySelector(".selected");
+  var followButton = shadow.querySelector(".follow");
+
+  // Lien interne porté par la sélection : l'élément est (ou est dans) un lien, ou il en contient un (carte, tuile).
+  function linkOf(el) {
+    if (!el || !el.closest) return null;
+    var link = el.closest("a[href]") || (el.querySelector && el.querySelector("a[href]"));
+    if (!link) return null;
+    var href = link.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#" || /^(mailto|tel|javascript):/i.test(href)) return null;
+    return link;
+  }
+  // Demande à l'éditeur d'ouvrir la page du lien (l'aperçu, lui, ne navigue jamais seul). direct : l'éditeur l'ouvre
+  // tout de suite (pastille « Ouvrir la page », ⌘/Ctrl + clic) ; sinon il propose de l'ouvrir.
+  function followLink(link, direct) {
+    var url;
+    try {
+      url = new URL(link.href, document.baseURI);
+    } catch {
+      return;
+    }
+    var inside = url.host === location.host && (url.pathname === config.prefix || url.pathname.indexOf(config.prefix + "/") === 0);
+    post({ type: "navigate", path: inside ? url.pathname.slice(config.prefix.length) || "/" : null, label: (link.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80), direct: !!direct });
+  }
+  function placeFollow() {
+    var link = selected && !multi.length && !editing ? linkOf(selected) : null;
+    if (!link || !selected.isConnected) {
+      followButton.style.display = "none";
+      return;
+    }
+    var r = selected.getBoundingClientRect();
+    followButton.style.display = "block";
+    var below = r.bottom + 34 < window.innerHeight;
+    followButton.style.left = Math.max(4, Math.min(window.innerWidth - 130, r.left - 4)) + "px";
+    followButton.style.top = (below ? r.bottom + 8 : Math.max(4, r.top - 32)) + "px";
+  }
+  followButton.addEventListener("click", function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    var link = selected && linkOf(selected);
+    if (link) followLink(link, true);
+  });
 
   var outlineStyle = document.createElement("style");
   outlineStyle.textContent =
@@ -299,6 +343,7 @@
     position(selectedBox, selected);
     drawMulti();
     placeResize();
+    placeFollow();
     if (hovered || selected) requestAnimationFrame(follow);
     else following = false;
   }
@@ -308,6 +353,7 @@
     position(selectedBox, selected);
     drawMulti();
     placeResize();
+    placeFollow();
     if (toolsItem) placeTools();
     if ((hovered || selected) && !following) {
       following = true;
@@ -821,6 +867,8 @@
   document.addEventListener(
     "click",
     function (event) {
+      // Clic sur les commandes de l'aperçu (barre d'outils, « Ouvrir la page ») : elles le traitent elles-mêmes.
+      if (event.target === host) return;
       if (suppressClick) {
         suppressClick = false;
         event.preventDefault();
@@ -869,14 +917,7 @@
       if (!link || link.getAttribute("href").charAt(0) === "#") return;
       event.preventDefault();
       event.stopPropagation();
-      var url;
-      try {
-        url = new URL(link.href, document.baseURI);
-      } catch {
-        return;
-      }
-      var inside = url.host === location.host && (url.pathname === config.prefix || url.pathname.indexOf(config.prefix + "/") === 0);
-      post({ type: "navigate", path: inside ? url.pathname.slice(config.prefix.length) || "/" : null, label: (link.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) });
+      followLink(link, event.metaKey || event.ctrlKey);
     },
     true,
   );
