@@ -68,6 +68,7 @@ import { splitDotted, styleField, styleValue } from "./visual/style";
 import { EditorPanel, type PreviewData } from "./editor-panel";
 import { clearDraft, draftKey, readDraft, useAutoDraft, useSaveShortcut, useUnsavedGuard, type Draft } from "./use-editor-guards";
 import { PreviewCanvas, type Device } from "./visual/preview-canvas";
+import { PromoteMenu } from "./promote-menu";
 import { Inspector } from "./visual/inspector";
 import { usePreviewBridge } from "./visual/use-preview-bridge";
 import { useAssistantDocument, type AssistantDocument } from "@/features/assistant/assistant-context";
@@ -1330,6 +1331,9 @@ export function DocumentEditor({ siteSlug, siteName, siteUrl, seoUrl, entry, med
                 ),
               )}
             </div>
+          )}
+          {doc.promotions && doc.promotions.length > 0 && (
+            <PromoteMenu siteSlug={siteSlug} path={doc.path} promotions={doc.promotions} dirty={dirty} readOnly={readOnly} />
           )}
           {pageUrl && (
             <Button asChild variant="ghost" className="max-sm:size-10 max-sm:px-0">

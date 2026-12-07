@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActor, requestIp } from "../session";
 import { toActionError, type ActionResult } from "../errors";
-import { createEntry, deleteEntry, getDocument, saveDocument, type DocumentPayload, type SaveResult } from "../services/content";
+import { createEntry, deleteEntry, getDocument, promoteDocument, saveDocument, type DocumentPayload, type PromoteResult, type SaveResult } from "../services/content";
 
 /**
  * Actions serveur des contenus. Entrées validées ici (forme), droits vérifiés
@@ -69,6 +69,21 @@ export async function deleteEntryAction(site: string, input: { path: string; bas
     await deleteEntry(actor, siteSlug.parse(site), parsed, await requestIp());
     revalidatePath(`/sites/${site}`, "layout");
     return { ok: true };
+  } catch (error) {
+    return toActionError(error);
+  }
+}
+
+export async function promoteDocumentAction(
+  site: string,
+  input: { path: string; index: number; action: "add" | "remove" },
+): Promise<ActionResult<PromoteResult>> {
+  try {
+    const actor = await requireActor();
+    const parsed = z.object({ path: repoPath, index: z.number().int().min(0).max(50), action: z.enum(["add", "remove"]) }).parse(input);
+    const result = await promoteDocument(actor, siteSlug.parse(site), parsed, await requestIp());
+    if (result.commitSha) revalidatePath(`/sites/${site}`, "layout");
+    return { ok: true, data: result };
   } catch (error) {
     return toActionError(error);
   }

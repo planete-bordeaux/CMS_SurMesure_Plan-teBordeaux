@@ -168,6 +168,19 @@ export function makeConfigSchema(strict: boolean) {
     order: z.enum(["asc", "desc"]).optional(),
   });
 
+  // Bouton « Mettre en avant » : une carte qui résume le document, ajoutée à une liste d'un autre fichier.
+  const template = z.union([z.string(), z.array(z.string()).min(1)], { error: "Modèle : un texte ou une liste de textes (solutions de repli)." });
+  const promote = obj({
+    label: z.string({ error: "« label » : la destination, avec son article (ex. « l'accueil »)." }).min(1),
+    file: z.string({ error: "« file » : le chemin du fichier où ajouter la carte (ex. site/contenu/pages/{locale}/accueil.json)." }).min(1),
+    list: z.string({ error: "« list » : le chemin de la liste dans ce fichier (ex. actualites.faces)." }).min(1),
+    match: z.string({ error: "« match » : le champ de la carte qui identifie le document (ex. lien)." }).min(1),
+    position: z.enum(["start", "end"], { error: "« position » doit valoir start ou end." }).optional(),
+    max: z.number().int().min(1).optional(),
+    locales: z.array(z.string()).min(1).optional(),
+    item: z.record(z.string(), template, { error: "« item » : les champs de la carte et leur modèle ({titre}, {art.corps.*.image}…)." }),
+  });
+
   const entry = obj({
     name: z
       .string({ error: "Chaque entrée de « content » doit avoir un « name »." })
@@ -189,6 +202,7 @@ export function makeConfigSchema(strict: boolean) {
     seasonal: z.boolean({ error: "« seasonal » doit valoir true ou false." }).optional(),
     // Ce que montre l'adresse principale de ce contenu (remplace seasons.main_page).
     main_page: mainPage.optional(),
+    promote: z.array(promote).optional(),
     fields: z.array(field, { error: "La liste « fields » est obligatoire." }).min(1, "Ajoutez au moins un champ."),
   });
 
@@ -343,7 +357,27 @@ export type ContentEntry = {
   seasonal: boolean;
   /** Adresse principale : saison en cours ou contenu commun (absent : réglage du bloc seasons). */
   mainPage?: "season" | "neutral";
+  /** Boutons « Mettre en avant » (voir lib/content/promote.ts). */
+  promote?: Promotion[];
   fields: Field[];
+};
+
+export type Promotion = {
+  /** Destination, avec son article : « l'accueil » → « Ajouter à l'accueil ». */
+  label: string;
+  /** Fichier où ajouter la carte ({locale} = langue du document). */
+  file: string;
+  /** Chemin pointé de la liste dans ce fichier. */
+  list: string;
+  /** Champ de la carte qui identifie le document (une seule carte par document). */
+  match: string;
+  position: "start" | "end";
+  /** Nombre d'éléments gardés (les plus anciens sortent). */
+  max?: number;
+  /** Langues des documents concernés (absent : toutes). */
+  locales?: string[];
+  /** Champs de la carte : modèles, avec solutions de repli. */
+  item: Record<string, string[]>;
 };
 
 export type SeasonDef = { id: string; label: string; color: string };

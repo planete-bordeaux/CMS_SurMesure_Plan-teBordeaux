@@ -4,7 +4,19 @@ import { stringify as stringifyYaml } from "yaml";
 import type { ContentEntry, Field, SiteConfig } from "@/lib/config/schema";
 import { collectionDir, entryFilePath, EXTENSIONS, stripExtension, basename, type PathMatch } from "@/lib/config/paths";
 import { decodeText, encodeText, parseContent, serializeContent, MARKDOWN_BODY, type Data } from "@/lib/content/document";
-import { computeOperations, emptyValue, isPlainObject, projectValues, stripInternal, type Values } from "@/lib/content/values";
+import { computeOperations, deepEqual, emptyValue, isPlainObject, projectValues, stripInternal, type Values } from "@/lib/content/values";
+import {
+  buildPromotedItem,
+  isPromoted,
+  promoteApplies,
+  promoteKey,
+  promoteListField,
+  promoteTarget,
+  withPromoted,
+  withoutPromoted,
+  type PromoteContext,
+} from "@/lib/content/promote";
+import { entryHref } from "@/lib/routes";
 import { validateValues, type ValidationErrors } from "@/lib/content/validate";
 import { slugify, stripTags } from "@/lib/content/text";
 import { sanitizeRichText } from "@/lib/security/sanitize-html";
@@ -200,6 +212,19 @@ export type DocumentPayload = {
    * par le site (hreflang) — dans ce cas `href` mène directement à son écran d'édition.
    */
   translations: Array<{ locale: string; path: string; exists: boolean; href?: string }>;
+  /** Boutons « Mettre en avant » (clé promote) : la carte du document est-elle déjà dans la liste ? */
+  promotions?: PromotionState[];
+};
+
+export type PromotionState = {
+  /** Position dans `entry.promote` (identifiant transmis à promoteDocument). */
+  index: number;
+  label: string;
+  present: boolean;
+  /** Écran d'édition du fichier cible. */
+  href: string;
+  /** Raison pour laquelle le bouton est inutilisable (fichier ou liste introuvable). */
+  problem?: string;
 };
 
 export async function getDocument(actor: Actor, siteSlug: string, path: string): Promise<DocumentPayload> {
@@ -258,7 +283,116 @@ export async function getDocument(actor: Actor, siteSlug: string, path: string):
     exists: Boolean(file),
     canWrite: can(opened.access.role, "content:write"),
     translations,
+    ...(match.entry.promote?.length && file ? { promotions: await promotionStates(opened, siteSlug, match, data) } : {}),
   };
+}
+
+// ——— Mettre en avant (clé promote) ———
+
+type PromotionTarget = {
+  path: string;
+  entry: ContentEntry;
+  href: string;
+  file: { sha: string; bytes: Uint8Array } | null;
+  data: Data;
+};
+
+async function promotionTarget(opened: OpenedSite, siteSlug: string, path: string): Promise<PromotionTarget | null> {
+  const target = opened.store.match(path);
+  if (target.kind !== "entry") return null;
+  const file = await opened.store.read(path);
+  const parsed = file ? parseContent(decodeText(file.bytes), target.entry.format) : null;
+  return {
+    path,
+    entry: target.entry,
+    href: entryHref(siteSlug, target.entry, { locale: target.locale, slug: target.slug }),
+    file,
+    data: parsed?.data ?? {},
+  };
+}
+
+async function promotionStates(opened: OpenedSite, siteSlug: string, match: Extract<PathMatch, { kind: "entry" }>, data: Data): Promise<PromotionState[]> {
+  const ctx: PromoteContext = { data, slug: match.slug, locale: match.locale };
+  const states: PromotionState[] = [];
+  for (const [index, promotion] of (match.entry.promote ?? []).entries()) {
+    if (!promoteApplies(promotion, match.locale)) continue;
+    const target = await promotionTarget(opened, siteSlug, promoteTarget(promotion, match.locale)).catch(() => null);
+    if (!target?.file) {
+      states.push({ index, label: promotion.label, present: false, href: "", problem: "Fichier cible introuvable." });
+      continue;
+    }
+    const list = valueAtPath(target.data, promotion.list);
+    states.push({ index, label: promotion.label, present: isPromoted(list, promotion, promoteKey(promotion, ctx)), href: target.href });
+  }
+  return states;
+}
+
+export type PromoteResult = { present: boolean; commitSha?: string; targetHref: string };
+
+/**
+ * Ajoute (ou retire) la carte du document dans la liste cible, en un commit au nom de la personne.
+ * La carte est construite côté serveur à partir de la version enregistrée du document.
+ */
+export async function promoteDocument(
+  actor: Actor,
+  siteSlug: string,
+  input: { path: string; index: number; action: "add" | "remove" },
+  ip?: string | null,
+): Promise<PromoteResult> {
+  const opened = await open(actor, siteSlug, "content:write");
+  const match = contentMatch(opened, input.path);
+  const promotion = match.entry.promote?.[input.index];
+  if (!promotion || !promoteApplies(promotion, match.locale)) throw notFound("Cette mise en avant");
+
+  const source = await opened.store.read(input.path);
+  if (!source) throw new AppError("Enregistrez ce contenu avant de le mettre en avant.");
+  const sourceData = parseContent(decodeText(source.bytes), match.entry.format).data;
+  const ctx: PromoteContext = { data: sourceData, slug: match.slug, locale: match.locale };
+  const key = promoteKey(promotion, ctx);
+  if (!key) throw new AppError(`Le champ « ${promotion.match} » de la carte est vide : renseignez l'adresse du contenu puis enregistrez.`);
+
+  const targetPath = promoteTarget(promotion, match.locale);
+  const target = await promotionTarget(opened, siteSlug, targetPath);
+  if (!target?.file) throw notFound("La page de destination");
+  const original = decodeText(target.file.bytes);
+  const parsed = parseContent(original, target.entry.format);
+  const list = promoteListField(entryFields(opened.config, target.entry, parsed.data), promotion.list);
+  if (!list || list.item.type !== "object") throw new AppError(`« ${promotion.list} » n'est pas une liste de « ${target.entry.label} ».`);
+
+  const current = valueAtPath(parsed.data, promotion.list);
+  const next =
+    input.action === "add"
+      ? withPromoted(current, promotion, buildPromotedItem(promotion, ctx, list.item, cleanValue))
+      : withoutPromoted(current, promotion, key);
+  if (deepEqual(next, Array.isArray(current) ? current : [])) return { present: input.action === "add", targetHref: target.href };
+
+  const text = serializeContent(parsed, [{ path: promotion.list.split("."), value: next }], original);
+  const label = documentLabel(match.entry, sourceData, match.slug);
+  const suffix = match.locale ? ` (${match.locale})` : "";
+  const message = input.action === "add" ? `Mise en avant sur ${promotion.label} : ${label}${suffix}` : `Retrait de ${promotion.label} : ${label}${suffix}`;
+  try {
+    const commit = await opened.store.commit({
+      message,
+      author: authorOf(actor),
+      changes: [{ path: targetPath, bytes: encodeText(text) }],
+      expected: { [targetPath]: target.file.sha },
+    });
+    await touchSiteHead(opened.access.site.id, commit, actor, message);
+    await recordAudit({
+      actor,
+      organizationId: opened.access.site.organizationId,
+      siteId: opened.access.site.id,
+      action: "content.update",
+      target: targetPath,
+      commitSha: commit.sha,
+      meta: { promote: input.action, source: input.path, list: promotion.list },
+      ip,
+    });
+    return { present: input.action === "add", commitSha: commit.sha, targetHref: target.href };
+  } catch (error) {
+    if (error instanceof ConflictError) throw new AppError("La page de destination vient d'être modifiée. Réessayez.", "conflict");
+    throw error;
+  }
 }
 
 // ——— Écriture ———

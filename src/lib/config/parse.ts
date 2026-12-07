@@ -105,7 +105,8 @@ const KNOWN_KEYS: Record<string, readonly string[]> = {
   seasons: ["file", "timezone", "list", "preview", "seo", "independent_path", "main_page"],
   season: ["id", "label", "color"],
   media: ["dir", "public_path", "max_size_mb", "accept"],
-  entry: ["name", "label", "description", "type", "path", "format", "label_field", "create", "delete", "view", "preview", "group", "seasonal", "main_page", "fields"],
+  entry: ["name", "label", "description", "type", "path", "format", "label_field", "create", "delete", "view", "preview", "group", "seasonal", "main_page", "promote", "fields"],
+  promote: ["label", "file", "list", "match", "position", "max", "locales", "item"],
   field: [
     "name",
     "label",
@@ -214,6 +215,7 @@ function keySetFor(path: Path): readonly string[] {
   if (path.length === 3 && path[0] === "seasons" && path[1] === "list") return KNOWN_KEYS.season!;
   if (path.length === 2 && path[0] === "content") return KNOWN_KEYS.entry!;
   if (last === "view") return KNOWN_KEYS.view!;
+  if (typeof last === "number" && beforeLast === "promote" && path.length === 4) return KNOWN_KEYS.promote!;
   if (typeof last === "number" && beforeLast === "fields") return KNOWN_KEYS.field!;
   if (last === "item") return KNOWN_KEYS.field!;
   return [];
@@ -381,6 +383,36 @@ function semanticChecks(raw: RawConfig, push: (path: Path, message: string, seve
       }
       if (!/^[/{]/.test(entry.preview)) push(at("preview"), "L'adresse d'aperçu doit commencer par « / » (ex. /{locale}/{slug}) ou par un champ (ex. {url}).");
     }
+    // Mettre en avant : le fichier cible doit être un contenu déclaré, la liste un champ « list » d'objets.
+    entry.promote?.forEach((promotion, p) => {
+      const where = (...rest: Path): Path => at("promote", p, ...rest);
+      if (!(promotion.match in promotion.item)) push(where("match"), `« ${promotion.match} » doit être l'un des champs de « item ».`);
+      const locales = promotion.file.includes("{locale}") ? (promotion.locales ?? raw.site.locales ?? []) : [undefined];
+      for (const locale of locales) {
+        const target = promotion.file.replaceAll("{locale}", locale ?? "");
+        const owner = raw.content.find((other) =>
+          other.type === "file"
+            ? (locale ? other.path.replaceAll("{locale}", locale) : other.path) === target
+            : target.startsWith(`${locale ? other.path.replaceAll("{locale}", locale) : other.path}/`.replace(/\/+\//g, "/")),
+        );
+        if (!owner) {
+          push(where("file"), `« ${target} » ne correspond à aucun contenu déclaré.`);
+          continue;
+        }
+        const list = promotion.list.split(".").reduce<RawField | undefined>(
+          (field, part, n) => (n === 0 ? owner.fields.find((f) => f.name === part) : field?.type === "object" ? field.fields.find((f) => f.name === part) : undefined),
+          undefined,
+        );
+        if (list?.type !== "list" || list.item.type !== "object") {
+          push(where("list"), `« ${promotion.list} » n'est pas une liste d'objets de « ${owner.name} ».`);
+          continue;
+        }
+        const itemFields = list.item.fields;
+        for (const key of Object.keys(promotion.item)) {
+          if (!itemFields.some((f) => f.name === key)) push(where("item", key), `« ${key} » n'est pas un champ des éléments de « ${promotion.list} ».`);
+        }
+      }
+    });
     entryNames.add(entry.name);
 
     const pathProblem = checkRelativePath(entry.path.replaceAll("{locale}", "fr"));
@@ -610,6 +642,20 @@ function normalize(raw: RawConfig): SiteConfig {
         ...(entry.group ? { group: entry.group.replace(/\s*\/\s*/g, " / ") } : {}),
         seasonal: Boolean(entry.seasonal && raw.seasons),
         ...(entry.main_page && entry.seasonal && raw.seasons ? { mainPage: entry.main_page } : {}),
+        ...(entry.promote?.length
+          ? {
+              promote: entry.promote.map((p) => ({
+                label: p.label,
+                file: p.file,
+                list: p.list,
+                match: p.match,
+                position: p.position ?? "start",
+                ...(p.max ? { max: p.max } : {}),
+                ...(p.locales ? { locales: p.locales } : {}),
+                item: Object.fromEntries(Object.entries(p.item).map(([k, v]) => [k, Array.isArray(v) ? v : [v]])),
+              })),
+            }
+          : {}),
         fields,
       };
     }),

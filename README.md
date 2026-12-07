@@ -185,6 +185,36 @@ s'ouvre tout seul (l'état est mémorisé par site) et un filtre apparaît au-de
 regroupe de la même façon (niveau principal, 12 lignes par groupe, « Afficher les autres »). Sans `group`,
 rien ne change. Dans un groupe, évitez de répéter le type dans chaque libellé (« Contact », pas « Page · Contact »).
 
+### Mettre en avant un contenu (`promote`)
+
+Un bouton « Mettre en avant » dans l'éditeur ajoute une carte qui résume le document (titre, photo, extrait, lien)
+en tête d'une liste d'une autre page (accueil, liste des actualités…), ou l'en retire, en un commit au nom de la
+personne. La carte est construite côté serveur à partir de la version enregistrée du document (le bouton attend
+donc que les modifications soient enregistrées) ; elle reste ensuite modifiable sur la page de destination.
+
+```yaml
+  - name: articles
+    type: collection
+    path: content/articles/{locale}
+    promote:
+      - label: l'accueil                         # « Ajouter à l'accueil » / « Retirer de l'accueil »
+        file: content/pages/{locale}/accueil.json  # contenu déclaré ({locale} = langue du document)
+        list: actualites.cartes                  # liste d'objets de ce fichier
+        match: lien                              # champ qui identifie le document (une carte par document)
+        position: start                          # start (défaut) ou end
+        max: 10                                  # facultatif : les plus anciennes sortent
+        locales: [fr]                            # facultatif : langues des documents concernés
+        item:                                    # champs de la carte (les autres restent absents)
+          lien: ["{url}", "/actualites/{$slug}"] # liste = solutions de repli, la première entièrement remplie
+          image: ["{corps.*.image}", "/img/defaut.webp"]
+          titre: "{titre}"
+          texte: "{corps.*.texte|texte|120}"
+          modele: carte                          # champ masqué fixé par la config
+```
+
+Repères : un chemin du document (`*` = premier élément d'une liste où la valeur est remplie), `{$slug}`, `{$locale}`,
+`{$today}` ; filtres `texte` (HTML → texte brut), un nombre (coupe au mot, avec « … »), `html` (échappe le texte).
+
 ### Actualiser le site, changer de branche
 
 Le CMS relit toujours le dernier commit de la branche suivie (ce n'est pas un cache à vider), mais quand le dépôt
