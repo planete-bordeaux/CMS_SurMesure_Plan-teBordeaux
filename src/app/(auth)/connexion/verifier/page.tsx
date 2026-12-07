@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Logo } from "@/components/app/logo";
+import { CoBrandLockup } from "@/components/app/logo";
 import { CheckInbox } from "@/features/auth/check-inbox";
 import { env } from "@/lib/env";
 
@@ -11,7 +11,7 @@ export default function VerifyPage() {
   if (env.authMode === "password") redirect("/connexion");
   return (
     <>
-      <Logo />
+      <CoBrandLockup />
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-16">
         <CheckInbox devMailbox={env.devMailbox} />
       </div>

@@ -57,3 +57,29 @@ export function Logo({ className, compact = false }: { className?: string; compa
     </span>
   );
 }
+
+/**
+ * Co-marque des écrans de connexion : « B grappe » + « planète bordeaux » × trident + « Triaina ».
+ * `inverse` : sur fond sombre ou photo (B et barres latérales en blanc ; les raisins et la barre bleue gardent
+ * leurs couleurs, comme l'exige la charte).
+ */
+export function CoBrandLockup({ className, inverse = false, size = "md" }: { className?: string; inverse?: boolean; size?: "md" | "lg" }) {
+  const lg = size === "lg";
+  return (
+    <span
+      role="img"
+      aria-label="Planète Bordeaux × Triaina"
+      className={cn("inline-flex shrink-0 items-center", lg ? "gap-4" : "gap-2.5", inverse ? "text-white" : "text-foreground", className)}
+    >
+      <span className={cn("inline-flex items-center", lg ? "gap-2.5" : "gap-1.5")} aria-hidden>
+        <LogoMark size={lg ? 52 : 34} className="text-current" />
+        <span className={cn("font-brand leading-none whitespace-nowrap", lg ? "text-[26px]" : "text-[16px]")}>planète bordeaux</span>
+      </span>
+      <span aria-hidden className={cn("font-light leading-none opacity-50", lg ? "text-2xl" : "text-base")}>×</span>
+      <span className={cn("inline-flex items-center", lg ? "gap-1.5" : "gap-1")} aria-hidden>
+        <TriainaMark size={lg ? 34 : 22} className="text-current" />
+        <span className={cn("font-semibold leading-none tracking-[0.02em]", lg ? "text-[24px]" : "text-[15px]")}>Triaina</span>
+      </span>
+    </span>
+  );
+}

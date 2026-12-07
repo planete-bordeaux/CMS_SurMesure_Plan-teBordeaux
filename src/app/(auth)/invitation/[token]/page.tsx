@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Logo } from "@/components/app/logo";
+import { CoBrandLockup } from "@/components/app/logo";
 import { InvitationForm } from "@/features/auth/invitation-form";
 import { readInvitation } from "@/lib/auth/accounts";
 import { db } from "@/lib/db/client";
@@ -16,7 +16,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   const person = await readInvitation(db, token);
   return (
     <>
-      <Logo />
+      <CoBrandLockup />
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-16">
         {person ? (
           <>
