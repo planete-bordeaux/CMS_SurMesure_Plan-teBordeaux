@@ -1,10 +1,12 @@
 # CMS Planète Bordeaux × Triaina — mémo pour Claude
 
-Instance Planète Bordeaux (www.planete-bordeaux.fr, dépôt du site `TriainaFR/planetebordeaux`) du CMS Triaina,
+Instance Planète Bordeaux (www.planete-bordeaux.fr, dépôt du site `planete-bordeaux/siteweb_plan-te_bordeaux`, branche `main`) du CMS Triaina,
 copiée de `TriainaFR/TriainaCMS` le 7 décembre 2026 (historique repris à zéro) et brandée aux couleurs du client.
 Le contrat côté site (`triaina.config.yml`, `data-triaina*`, `triaina-preview.js`, `/apercu`) est **identique** à
 Triaina CMS : ne le renommez pas. Une correction du moteur faite dans TriainaCMS se reporte ici à la main (et inversement).
-Dépôt GitHub de l'instance : `planete-bordeaux/CMS_SurMesure_Plan-teBordeaux` (`origin`, branche `main`). Railway : pas encore créé.
+Dépôt GitHub de l'instance : `planete-bordeaux/CMS_SurMesure_Plan-teBordeaux` (`origin`, branche `main`). Railway : projet « observant-rejoicing », CMS sur
+https://cmssurmesureplan-tebordeaux-production.up.railway.app (compte administrateur : Cécile Frémont), site sur
+https://sitewebplan-tebordeaux-production.up.railway.app (= `site.preview_url`).
 
 CMS Git multi-clients de l'agence Triaina. Le contenu vit dans le dépôt Git de chaque site
 (JSON, YAML, Markdown + frontmatter) ; le CMS génère ses écrans à partir de `triaina.config.yml`.
