@@ -39,6 +39,8 @@ export type EditorContextValue = {
   onBlur: (path: Path) => void;
   errorFor: (path: Path) => string | undefined;
   pickMedia: (request: MediaPickerRequest) => Promise<string | null>;
+  /** Adresse du site (prévisualisation si elle existe) : ouvrir un fichier lié hors médiathèque (/pro/wp-content/…pdf). */
+  siteUrl?: string | null;
   layering?: LayeringContext | null;
 };
 

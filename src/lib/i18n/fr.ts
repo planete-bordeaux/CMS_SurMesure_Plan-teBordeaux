@@ -148,6 +148,13 @@ export const fr = {
     linkPrompt: "Adresse du lien",
     linkApply: "Appliquer",
     hardBreak: "Retour à la ligne",
+    links: "Liens du texte ({count})",
+    linkOpen: "Ouvrir",
+    linkOpenFile: "Ouvrir le fichier",
+    linkReplaceFile: "Remplacer par un fichier de la médiathèque",
+    linkFromLibrary: "Fichier de la médiathèque (PDF…)",
+    linkEdit: "Modifier l’adresse",
+    noHref: "(sans adresse)",
   },
   greeting: {
     morning: "Bonjour",

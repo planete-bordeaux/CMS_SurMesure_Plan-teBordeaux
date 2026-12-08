@@ -18,21 +18,19 @@ import {
   Quote,
   Redo2,
   Undo2,
-  Unlink,
 } from "lucide-react";
 import type { Field as FieldDef } from "@/lib/config/schema";
 import type { Path } from "@/lib/content/document";
 import { visibleLength } from "@/lib/content/text";
-import { isSafeUrl } from "@/lib/content/validate";
 import { Field } from "@/components/app/field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { fieldId, useEditor } from "../editor-context";
+import { LinkForm, LinkList, linkTarget, usePickLinkFile } from "./rich-text-links";
 
 /** Document « en ligne » : pas de paragraphe, seulement du texte, des retours à la ligne et des styles. */
 const TRAILING_BREAK = /(?:<br\s*\/?>)+\s*$/i;
@@ -126,21 +124,28 @@ function ToolbarButton({
 
 function LinkButton({ editor }: { editor: Editor }) {
   const [open, setOpen] = React.useState(false);
-  const [href, setHref] = React.useState("");
-  const [error, setError] = React.useState(false);
+  const pickFile = usePickLinkFile();
   const active = editor.isActive("link");
+  const current = (editor.getAttributes("link").href as string | undefined) ?? "";
+
+  // Fichier de la médiathèque (PDF…) : le lien s'applique à la sélection gardée avant l'ouverture de la médiathèque ;
+  // sans texte sélectionné, le nom du fichier est inséré comme texte du lien.
+  const linkFile = async () => {
+    const { from, to } = editor.state.selection;
+    setOpen(false);
+    const picked = await pickFile(current || null);
+    if (!picked) return;
+    const chain = editor.chain().focus().setTextSelection({ from, to });
+    if (from === to && !active) {
+      const name = linkTarget(picked);
+      chain.insertContent({ type: "text", text: name, marks: [{ type: "link", attrs: { href: picked } }] }).run();
+    } else {
+      chain.extendMarkRange("link").setLink({ href: picked }).run();
+    }
+  };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) {
-          setHref((editor.getAttributes("link").href as string | undefined) ?? "");
-          setError(false);
-        }
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <Tooltip content={t("richtext.link")} shortcut="⌘K">
         <PopoverTrigger asChild>
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t("richtext.link")} aria-pressed={active} className={cn("max-sm:size-9", active && "bg-surface-3 text-foreground")}>
@@ -148,61 +153,25 @@ function LinkButton({ editor }: { editor: Editor }) {
           </Button>
         </PopoverTrigger>
       </Tooltip>
-      <PopoverContent align="start" className="w-80 space-y-2">
-        <form
-          className="space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = href.trim();
-            if (!value) {
-              editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      <PopoverContent align="start" className="w-80">
+        {open && (
+          <LinkForm
+            initial={current}
+            onApply={(href) => {
+              editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
               setOpen(false);
-              return;
-            }
-            if (!isSafeUrl(value)) {
-              setError(true);
-              return;
-            }
-            editor.chain().focus().extendMarkRange("link").setLink({ href: value }).run();
-            setOpen(false);
-          }}
-        >
-          <label htmlFor="link-href" className="text-xs font-medium text-muted">
-            {t("richtext.linkPrompt")}
-          </label>
-          <Input
-            id="link-href"
-            value={href}
-            onChange={(e) => {
-              setHref(e.target.value);
-              setError(false);
             }}
-            placeholder="https://… ou /fr/contact"
-            autoFocus
-            aria-invalid={error || undefined}
+            onRemove={
+              active
+                ? () => {
+                    editor.chain().focus().extendMarkRange("link").unsetLink().run();
+                    setOpen(false);
+                  }
+                : undefined
+            }
+            onPickFile={linkFile}
           />
-          {error && <p className="text-xs text-danger">{t("fields.invalidUrl")}</p>}
-          <div className="flex justify-between gap-2">
-            {active ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="destructive-ghost"
-                onClick={() => {
-                  editor.chain().focus().extendMarkRange("link").unsetLink().run();
-                  setOpen(false);
-                }}
-              >
-                <Unlink /> {t("richtext.unlink")}
-              </Button>
-            ) : (
-              <span />
-            )}
-            <Button type="submit" size="sm" variant="primary">
-              {t("richtext.linkApply")}
-            </Button>
-          </div>
-        </form>
+        )}
       </PopoverContent>
     </Popover>
   );
@@ -341,10 +310,17 @@ export function RichTextField({ field, path, value, label }: { field: FieldDef; 
           error && "border-danger",
           locked && "bg-surface-2",
         )}
-        onClick={() => editor?.commands.focus()}
+        // Clic dans la marge du cadre : le curseur va dans le texte. Pas depuis la barre d'outils, la liste des liens ni
+        // leurs fenêtres (rendues ailleurs dans le DOM mais remontées ici par React) : elles fermeraient aussitôt.
+        onClick={(e) => {
+          const target = e.target as HTMLElement;
+          if (!e.currentTarget.contains(target) || target.closest("[role=toolbar],[data-rich-links]")) return;
+          editor?.commands.focus();
+        }}
       >
         {editor && !locked && <Toolbar editor={editor} inline={inline} />}
         {editor ? <EditorContent editor={editor} /> : <div className="min-h-[88px] px-3.5 py-3 text-sm text-subtle">{t("common.loading")}</div>}
+        {editor && <LinkList editor={editor} locked={locked} />}
       </div>
     </Field>
   );

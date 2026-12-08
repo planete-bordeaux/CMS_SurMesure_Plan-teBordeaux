@@ -1021,6 +1021,7 @@ export function DocumentEditor({ siteSlug, siteName, siteUrl, seoUrl, entry, med
     onBlur,
     errorFor,
     pickMedia,
+    siteUrl,
     layering: layers.layering,
   };
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, OWNER } from "./helpers";
+import { EDITOR, login, OWNER } from "./helpers";
 
 test.describe("parcours d'édition complet", () => {
   test("modifier une page, publier, voir l'historique, restaurer", async ({ page }) => {
@@ -122,4 +122,39 @@ test("conflit : deux personnes modifient le même champ", async ({ browser }) =>
   await dialog.getByRole("button", { name: "Enregistrer ce choix" }).click();
   await expect(b.getByText("Enregistré", { exact: true }).first()).toBeVisible();
   await expect(b.getByLabel("Téléphone")).toHaveValue("+33 4 22 22 22 22");
+});
+
+test("texte riche : les liens du texte montrent le fichier rattaché (PDF) et se remplacent depuis la médiathèque", async ({ page }) => {
+  await login(page, EDITOR);
+  await page.goto("/sites/hotel-demo/contenu/commun/fr");
+  const rich = page.locator(".rich-text:visible").first();
+  await rich.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" Voir la brochure");
+  for (let i = 0; i < 8; i++) await page.keyboard.press("Shift+ArrowLeft");
+
+  // Le bouton « Lien » ouvre la fenêtre de l'adresse (elle ne se referme pas toute seule).
+  const field = rich.locator("xpath=ancestor::div[contains(@class,'overflow-hidden')][1]");
+  await field.getByRole("button", { name: "Lien", exact: true }).click();
+  await page.getByLabel("Adresse du lien").fill("/pro/wp-content/uploads/FAQ-Nouveaux-Cepages.pdf");
+  await page.getByRole("button", { name: "Appliquer" }).click();
+
+  // Sous le champ : le lien, son texte et le nom du PDF.
+  const links = field.locator("[data-rich-links]");
+  await expect(links).toContainText("Liens du texte (1)");
+  await expect(links).toContainText("brochure");
+  await expect(links).toContainText("FAQ-Nouveaux-Cepages.pdf");
+
+  // Remplacer par un PDF de la médiathèque.
+  await links.getByRole("button", { name: /Remplacer par un fichier de la médiathèque/ }).click();
+  const picker = page.getByRole("dialog", { name: "Choisir un fichier" });
+  await picker.getByText("carte-restaurant.pdf").click();
+  await picker.getByRole("button", { name: "Choisir" }).click();
+  await expect(links).toContainText("carte-restaurant.pdf");
+  await expect(links).not.toContainText("FAQ-Nouveaux-Cepages.pdf");
+
+  // Retirer le lien : la liste disparaît, le texte reste.
+  await links.getByRole("button", { name: /Retirer le lien/ }).click();
+  await expect(field.locator("[data-rich-links]")).toHaveCount(0);
+  await expect(rich).toContainText("Voir la brochure");
 });
