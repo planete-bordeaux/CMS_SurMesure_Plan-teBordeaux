@@ -15,7 +15,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: ALLOWED_TAGS,
   // <span class="…"> : styles propres au site (police d'accent, couleur de la charte…) gardés tels quels ;
   // data-* : réglages lus par le site (effets de défilement…), sans effet hors de son code.
-  allowedAttributes: { a: ["href", "target", "rel", "title"], span: ["class", "data-*"] },
+  allowedAttributes: { a: ["href", "target", "rel", "title", "class", "data-*"], span: ["class", "data-*"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   allowedSchemesAppliedToAttributes: ["href"],
   allowProtocolRelative: false,
@@ -29,8 +29,12 @@ const OPTIONS: sanitizeHtml.IOptions = {
       return { tagName, attribs: out };
     },
     // Liens externes ouverts dans un nouvel onglet : on force rel="noopener noreferrer".
+    // class et data-* gardés comme pour <span> : ex. lien document du site (class="doc-a" data-ext="pdf" = badge « PDF »).
     a: (tagName, attribs) => {
       const out: Record<string, string> = {};
+      const classes = (attribs.class ?? "").split(/\s+/).filter((c) => SAFE_CLASS.test(c));
+      if (classes.length) out.class = classes.join(" ");
+      for (const [name, value] of Object.entries(attribs)) if (/^data-[a-z0-9-]+$/.test(name)) out[name] = value;
       if (attribs.href) out.href = attribs.href;
       if (attribs.title) out.title = attribs.title;
       if (attribs.target === "_blank") {

@@ -62,4 +62,11 @@ describe("nettoyage", () => {
     expect(sanitizeRichText('<span class="a&quot;b" style="x">T</span> <small>mentions</small>')).toBe("T <small>mentions</small>");
     expect(sanitizeRichText('<span data-onload="x" onmouseover="alert(1)">T</span>')).toBe('<span data-onload="x">T</span>');
   });
+
+  it("garde la classe et les data-* d'un lien (badge « PDF » des liens documents), pas le reste", () => {
+    expect(
+      sanitizeRichText('Procédure : <a class="doc-a" data-ext="pdf" href="/pro/wp-content/uploads/DAE.pdf" rel="noopener" target="_blank" onclick="x()" style="color:red">CLIQUEZ ICI</a>.'),
+    ).toBe('Procédure : <a class="doc-a" data-ext="pdf" href="/pro/wp-content/uploads/DAE.pdf" target="_blank" rel="noopener noreferrer">CLIQUEZ ICI</a>.');
+    expect(sanitizeRichText('<a class="ok x&quot;y" href="javascript:alert(1)">T</a>')).toBe('<a class="ok">T</a>');
+  });
 });

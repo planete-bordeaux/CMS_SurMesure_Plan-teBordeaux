@@ -124,37 +124,73 @@ test("conflit : deux personnes modifient le même champ", async ({ browser }) =>
   await expect(b.getByLabel("Téléphone")).toHaveValue("+33 4 22 22 22 22");
 });
 
-test("texte riche : les liens du texte montrent le fichier rattaché (PDF) et se remplacent depuis la médiathèque", async ({ page }) => {
+test("texte riche : les liens du texte montrent ce qu'ils visent (PDF, page) et se modifient", async ({ page }) => {
   await login(page, EDITOR);
   await page.goto("/sites/hotel-demo/contenu/commun/fr");
   const rich = page.locator(".rich-text:visible").first();
-  await rich.click();
-  await page.keyboard.press("End");
-  await page.keyboard.type(" Voir la brochure");
-  for (let i = 0; i < 8; i++) await page.keyboard.press("Shift+ArrowLeft");
-
-  // Le bouton « Lien » ouvre la fenêtre de l'adresse (elle ne se referme pas toute seule).
   const field = rich.locator("xpath=ancestor::div[contains(@class,'overflow-hidden')][1]");
-  await field.getByRole("button", { name: "Lien", exact: true }).click();
-  await page.getByLabel("Adresse du lien").fill("/pro/wp-content/uploads/FAQ-Nouveaux-Cepages.pdf");
-  await page.getByRole("button", { name: "Appliquer" }).click();
-
-  // Sous le champ : le lien, son texte et le nom du PDF.
   const links = field.locator("[data-rich-links]");
-  await expect(links).toContainText("Liens du texte (1)");
-  await expect(links).toContainText("brochure");
-  await expect(links).toContainText("FAQ-Nouveaux-Cepages.pdf");
+  // Double-clic sur un mot du champ (sélection exacte, sans dépendre des touches Fin / flèches du système).
+  const pickWord = async (word: string) => {
+    const at = await rich.evaluate((el, w) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const i = node.textContent!.indexOf(w);
+        if (i === -1) continue;
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + w.length);
+        const r = range.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+      return null;
+    }, word);
+    await page.mouse.dblclick(at!.x, at!.y);
+  };
+  await rich.click();
 
-  // Remplacer par un PDF de la médiathèque.
-  await links.getByRole("button", { name: /Remplacer par un fichier de la médiathèque/ }).click();
+  // Contenu réel du site : lien document (class="doc-a" data-ext="pdf" = badge « PDF ») et lien interne (maillage).
+  await rich.evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData("text/html", ' Procédure : <a class="doc-a" data-ext="pdf" href="/pro/wp-content/uploads/DAE.pdf" target="_blank">CLIQUEZ ICI</a>, voir <a href="/pro/services/actualite">actualités</a>. Voir la brochure ');
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(links).toContainText("Liens du texte (2)");
+  await expect(links).toContainText("DAE.pdf");
+  await expect(links).toContainText("/pro/services/actualite");
+  await expect(rich.locator('a.doc-a[data-ext="pdf"]')).toHaveCount(1);
+
+  // Lien interne : on change la page visée.
+  await links.locator("[data-link-row]", { hasText: "actualités" }).getByRole("button", { name: /Modifier l’adresse/ }).click();
+  await page.getByLabel("Adresse du lien").fill("/pro/agenda");
+  await page.getByRole("button", { name: "Appliquer" }).click();
+  await expect(rich.locator('a[href="/pro/agenda"]')).toHaveText("actualités");
+
+  // Lien document : remplacé par un PDF de la médiathèque, le badge du site suit le fichier.
+  await links.locator("[data-link-row]", { hasText: "DAE.pdf" }).getByRole("button", { name: /Remplacer par un fichier de la médiathèque/ }).click();
   const picker = page.getByRole("dialog", { name: "Choisir un fichier" });
   await picker.getByText("carte-restaurant.pdf").click();
   await picker.getByRole("button", { name: "Choisir" }).click();
   await expect(links).toContainText("carte-restaurant.pdf");
-  await expect(links).not.toContainText("FAQ-Nouveaux-Cepages.pdf");
+  await expect(links).not.toContainText("DAE.pdf");
+  await expect(rich.locator('a.doc-a[data-ext="pdf"][href$="carte-restaurant.pdf"]')).toHaveCount(1);
+  await links.locator("[data-link-row]", { hasText: "carte-restaurant.pdf" }).getByRole("button", { name: /Modifier l’adresse/ }).click();
+  await page.getByLabel("Adresse du lien").fill("/pro/wp-content/uploads/Tarifs-2026.xlsx");
+  await page.getByRole("button", { name: "Appliquer" }).click();
+  await expect(rich.locator('a.doc-a[data-ext="xlsx"][href$="Tarifs-2026.xlsx"]')).toHaveCount(1);
 
-  // Retirer le lien : la liste disparaît, le texte reste.
-  await links.getByRole("button", { name: /Retirer le lien/ }).click();
+  // Nouveau lien depuis la barre d'outils (la fenêtre ne se referme pas toute seule).
+  await pickWord("brochure");
+  await field.getByRole("button", { name: "Lien", exact: true }).click();
+  await page.getByLabel("Adresse du lien").fill("/pro/wp-content/uploads/FAQ-Nouveaux-Cepages.pdf");
+  await page.getByRole("button", { name: "Appliquer" }).click();
+  await expect(links).toContainText("Liens du texte (3)");
+  await expect(links.locator("[data-link-row]", { hasText: "brochure" })).toContainText("FAQ-Nouveaux-Cepages.pdf");
+
+  // Retirer les liens : la liste disparaît, le texte reste.
+  const unlink = links.getByRole("button", { name: /Retirer le lien/ });
+  while ((await unlink.count()) > 0) await unlink.first().click();
   await expect(field.locator("[data-rich-links]")).toHaveCount(0);
-  await expect(rich).toContainText("Voir la brochure");
+  await expect(rich).toContainText("Procédure : CLIQUEZ ICI, voir actualités. Voir la brochure");
+  await expect(rich.locator("a")).toHaveCount(0);
 });

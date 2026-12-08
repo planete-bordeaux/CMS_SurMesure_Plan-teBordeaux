@@ -30,7 +30,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { fieldId, useEditor } from "../editor-context";
-import { LinkForm, LinkList, linkTarget, usePickLinkFile } from "./rich-text-links";
+import { LinkForm, LinkList, linkAttributes, linkTarget, usePickLinkFile } from "./rich-text-links";
 
 /** Document « en ligne » : pas de paragraphe, seulement du texte, des retours à la ligne et des styles. */
 const TRAILING_BREAK = /(?:<br\s*\/?>)+\s*$/i;
@@ -75,6 +75,31 @@ const Small = Mark.create({
   },
   renderHTML() {
     return ["small", 0];
+  },
+});
+
+/**
+ * Réglages data-* d'un lien du site (ex. class="doc-a" data-ext="pdf" : badge « PDF » des liens documents) : gardés
+ * tels quels (la classe l'est déjà par l'extension Lien). Sans eux, modifier le texte effacerait le badge.
+ */
+const LinkDataAttributes = Extension.create({
+  name: "linkDataAttributes",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["link"],
+        attributes: {
+          data: {
+            default: null,
+            parseHTML: (el) => {
+              const found = Object.fromEntries([...el.attributes].filter((a) => /^data-[a-z0-9-]+$/.test(a.name)).map((a) => [a.name, a.value]));
+              return Object.keys(found).length ? found : null;
+            },
+            renderHTML: (attrs) => (attrs.data as Record<string, string> | null) ?? {},
+          },
+        },
+      },
+    ];
   },
 });
 
@@ -140,7 +165,7 @@ function LinkButton({ editor }: { editor: Editor }) {
       const name = linkTarget(picked);
       chain.insertContent({ type: "text", text: name, marks: [{ type: "link", attrs: { href: picked } }] }).run();
     } else {
-      chain.extendMarkRange("link").setLink({ href: picked }).run();
+      chain.extendMarkRange("link").setLink(linkAttributes(picked, editor.getAttributes("link"))).run();
     }
   };
 
@@ -158,7 +183,7 @@ function LinkButton({ editor }: { editor: Editor }) {
           <LinkForm
             initial={current}
             onApply={(href) => {
-              editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
+              editor.chain().focus().extendMarkRange("link").setLink(linkAttributes(href, editor.getAttributes("link"))).run();
               setOpen(false);
             }}
             onRemove={
@@ -262,7 +287,7 @@ export function RichTextField({ field, path, value, label }: { field: FieldDef; 
         link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: null, target: null, class: null } },
       }),
       ...(inline ? [] : [Placeholder.configure({ placeholder: field.placeholder ?? "Écrivez ici…" })]),
-      ...(markdown ? [Markdown] : [SiteSpan, Small]),
+      ...(markdown ? [Markdown] : [SiteSpan, Small, LinkDataAttributes]),
     ],
     content: text,
     ...(markdown ? { contentType: "markdown" as const } : {}),

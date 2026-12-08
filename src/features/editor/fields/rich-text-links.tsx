@@ -49,6 +49,19 @@ export function linkKind(href: string): LinkKind {
   return "page";
 }
 
+/**
+ * Attributs d'un lien dont l'adresse change : on garde ses réglages (classe, data-*), et le type de fichier affiché
+ * par le site (data-ext="pdf" → badge « PDF ») suit le nouveau fichier.
+ */
+export function linkAttributes(href: string, current: Record<string, unknown> | undefined): { href: string; data?: Record<string, string> | null } {
+  const data = current?.data && typeof current.data === "object" ? { ...(current.data as Record<string, string>) } : null;
+  if (!data || !("data-ext" in data)) return { href };
+  const ext = linkKind(href) === "file" ? /\.(\w+)(?:[?#]|$)/.exec(href)?.[1]?.toLowerCase() : undefined;
+  if (ext) data["data-ext"] = ext;
+  else delete data["data-ext"];
+  return { href, data: Object.keys(data).length ? data : null };
+}
+
 /** Ce que la personne doit reconnaître : le nom du fichier (PDF…), l'adresse e-mail, ou le chemin de la page. */
 export function linkTarget(href: string): string {
   const kind = linkKind(href);
@@ -170,7 +183,8 @@ function LinkRow({ editor, link, active, locked }: { editor: Editor; link: LinkR
 
   // Les actions visent toujours cette plage (le curseur peut être ailleurs dans le texte).
   const setHref = (href: string) => {
-    editor.chain().focus().setTextSelection({ from: link.from, to: link.to }).extendMarkRange("link").setLink({ href }).run();
+    const current = editor.state.doc.nodeAt(link.from)?.marks.find((m) => m.type.name === "link")?.attrs;
+    editor.chain().focus().setTextSelection({ from: link.from, to: link.to }).extendMarkRange("link").setLink(linkAttributes(href, current)).run();
   };
   const unset = () => {
     editor.chain().focus().setTextSelection({ from: link.from, to: link.to }).extendMarkRange("link").unsetLink().run();
