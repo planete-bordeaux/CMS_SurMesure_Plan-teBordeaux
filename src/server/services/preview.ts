@@ -203,15 +203,32 @@ export async function readPreviewPage(opened: OpenedSite, path: string): Promise
 
 // ——— Réponse ———
 
-function securityHeaders(appOrigin: string, ownOrigin = false): Record<string, string> {
+/**
+ * Origine publique de la requête (derrière le proxy Railway, request.url indique localhost) : l'hôte transmis par le
+ * proxy, sinon celui de l'adresse demandée.
+ */
+function publicOriginOf(request: Request): string | null {
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))?.split(",")[0]?.trim();
+  const url = new URL(request.url);
+  if (!host) return url.origin;
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return null;
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? url.protocol.replace(":", "");
+  return `${proto === "https" ? "https" : "http"}://${host}`;
+}
+
+/**
+ * En-têtes d'isolement. `connect` : seule adresse que les scripts du site peuvent interroger (fetch, XHR) — l'aperçu
+ * de CE site sous son jeton (ex. index de la recherche du site) ; sans elle, aucune requête réseau.
+ */
+function securityHeaders(appOrigin: string, ownOrigin = false, connect: string | null = null): Record<string, string> {
   return {
-    // Document isolé : scripts du site autorisés, ni formulaire, ni fenêtre, ni requête réseau.
+    // Document isolé : scripts du site autorisés, ni formulaire, ni fenêtre, ni requête réseau hors de son aperçu.
     // Sur l'origine d'aperçu distincte du CMS, il garde son origine (styles et images partout) ;
     // sinon, origine opaque.
     "content-security-policy": [
       `sandbox allow-scripts${ownOrigin ? " allow-same-origin" : ""}`,
       "default-src * data: blob: 'unsafe-inline' 'unsafe-eval'",
-      "connect-src 'none'",
+      `connect-src ${connect ?? "'none'"}`,
       "form-action 'none'",
       "worker-src 'none'",
       `frame-ancestors ${appOrigin}`,
@@ -241,7 +258,6 @@ async function actorFor(userId: string): Promise<Actor | null> {
 
 export async function previewResponse(request: Request, token: string): Promise<Response> {
   const appOrigin = new URL(env.appUrl).origin;
-  const headers = securityHeaders(appOrigin, isPreviewHost(request.headers.get("host") ?? new URL(request.url).host));
   const deny = previewFailure;
 
   const data = readPreviewToken(token);
@@ -257,6 +273,12 @@ export async function previewResponse(request: Request, token: string): Promise<
 
   const url = new URL(request.url);
   const prefix = `/apercu/${token}`;
+  const publicOrigin = publicOriginOf(request);
+  const headers = securityHeaders(
+    appOrigin,
+    isPreviewHost(request.headers.get("host") ?? new URL(request.url).host),
+    publicOrigin && /^[\w.-]+$/.test(token) ? `${publicOrigin}${prefix}/` : null,
+  );
   let path = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "/";
   try {
     path = decodeURI(path || "/");
@@ -283,8 +305,20 @@ export async function previewResponse(request: Request, token: string): Promise<
   if (!fetched && config.preview?.dir) fetched = await fromRepo(opened, path);
   else if (!fetched && base) fetched = await fromUrl(base, path, url.search).catch(() => null);
 
+  const origins = [base, config.site.url, config.site.preview_url, opened.access.site.url, opened.access.site.previewUrl]
+    .filter((u): u is string => Boolean(u))
+    .map((u) => {
+      try {
+        return new URL(u).origin;
+      } catch {
+        return null;
+      }
+    })
+    .filter((u): u is string => Boolean(u));
+  const ctx: RewriteContext = { prefix, origins: [...new Set(origins)] };
+
   const script = (status: number, unreachable?: { address: string; code: number; source: "config" | "settings" }) =>
-    `<script>window.__TRIAINA_PREVIEW__=${JSON.stringify({ origin: appOrigin, prefix, status, unreachable }).replace(/</g, "\\u003c")}</script><script>${bridgeSource()}</script>`;
+    `<script>window.__TRIAINA_PREVIEW__=${JSON.stringify({ origin: appOrigin, prefix, origins: ctx.origins, status, unreachable }).replace(/</g, "\\u003c")}</script><script>${bridgeSource()}</script>`;
 
   // Chargement de la page elle-même (pas d'une image ou d'un style) depuis le site déployé : s'il ne répond pas,
   // ou répond autre chose qu'une page (ex. Railway « Application not found » en JSON), on le dit clairement à
@@ -307,17 +341,6 @@ export async function previewResponse(request: Request, token: string): Promise<
     return new Response(null, { status: 304, headers });
   }
 
-  const origins = [base, config.site.url, config.site.preview_url, opened.access.site.url, opened.access.site.previewUrl]
-    .filter((u): u is string => Boolean(u))
-    .map((u) => {
-      try {
-        return new URL(u).origin;
-      } catch {
-        return null;
-      }
-    })
-    .filter((u): u is string => Boolean(u));
-  const ctx: RewriteContext = { prefix, origins: [...new Set(origins)] };
 
   if (fetched.type.startsWith("text/html")) {
     const pagePath = fetched.directory && !path.endsWith("/") ? `${path}/` : path;

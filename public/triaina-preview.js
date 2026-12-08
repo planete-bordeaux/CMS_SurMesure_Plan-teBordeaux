@@ -33,6 +33,44 @@
     window.parent.postMessage(message, config.origin);
   }
 
+  // Requêtes des scripts du site (fetch, XHR : index de recherche, contenus chargés à la demande) : une adresse racine
+  // (« /_da/index-fr.json ») ou du site lui-même passe par l'aperçu, comme les attributs réécrits par le serveur.
+  // La CSP de l'aperçu n'autorise que ce préfixe.
+  var siteOrigins = (config.origins || []).concat(location.protocol + "//" + location.host);
+  function toPreview(url) {
+    if (typeof url !== "string") return url;
+    for (var i = 0; i < siteOrigins.length; i++) {
+      var origin = siteOrigins[i];
+      if (url === origin || url.indexOf(origin + "/") === 0 || url.indexOf(origin + "?") === 0) {
+        url = url.slice(origin.length);
+        if (url.charAt(0) !== "/") url = "/" + url;
+        break;
+      }
+    }
+    if (url.charAt(0) !== "/" || url.charAt(1) === "/" || url === config.prefix || url.indexOf(config.prefix + "/") === 0) return url;
+    return config.prefix + url;
+  }
+  // Formulaires du site (recherche…) : l'aperçu, isolé, n'a pas le droit d'en envoyer, et le navigateur n'émet alors
+  // même pas l'événement « submit ». On l'émet nous-mêmes : les scripts du site le traitent (ex. ouvrir le premier
+  // résultat, qui passe par followLink), sans navigation ni envoi réel.
+  function submitForm(form) {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  }
+  var nativeFetch = window.fetch;
+  if (nativeFetch) {
+    window.fetch = function (input, init) {
+      return nativeFetch.call(window, typeof input === "string" ? toPreview(input) : input instanceof URL ? toPreview(input.href) : input, init);
+    };
+  }
+  if (window.XMLHttpRequest) {
+    var nativeOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      var args = Array.prototype.slice.call(arguments);
+      args[1] = url instanceof URL ? toPreview(url.href) : toPreview(url);
+      return nativeOpen.apply(this, args);
+    };
+  }
+
   // ⌘/Ctrl + « + », « − », « 0 » : même lecture que zoomShortcut (src/features/editor/visual/zoom.ts).
   function zoomShortcut(event) {
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return null;
@@ -289,8 +327,15 @@
     } catch {
       return;
     }
-    var inside = url.host === location.host && (url.pathname === config.prefix || url.pathname.indexOf(config.prefix + "/") === 0);
-    post({ type: "navigate", path: inside ? url.pathname.slice(config.prefix.length) || "/" : null, label: (link.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80), direct: !!direct });
+    // Page du site : adresse de l'aperçu, adresse racine ajoutée par un script (résultats de recherche : « /la-cave »,
+    // hors du préfixe) ou adresse complète du site.
+    var prefixed = url.pathname === config.prefix || url.pathname.indexOf(config.prefix + "/") === 0;
+    var path = null;
+    if (url.host === location.host) path = prefixed ? url.pathname.slice(config.prefix.length) || "/" : url.pathname;
+    else if ((config.origins || []).indexOf(url.origin) !== -1) path = url.pathname;
+    // Résultat d'une recherche ou d'une liste de suggestions : la page s'ouvre directement (c'est le but du clic).
+    var picked = link.closest && link.closest("[role=search],[role=listbox],[aria-live]");
+    post({ type: "navigate", path: path, label: (link.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80), direct: !!direct || !!picked });
   }
   function placeFollow() {
     var link = selected && !multi.length && !editing ? linkOf(selected) : null;
@@ -756,6 +801,12 @@
         post({ type: "zoom", action: zoom });
         return;
       }
+      var field = event.target;
+      if (!editing && event.key === "Enter" && !event.isComposing && field && field.tagName === "INPUT" && field.form && !/^(button|checkbox|radio|file|submit|reset)$/i.test(field.type)) {
+        event.preventDefault();
+        submitForm(field.form);
+        return;
+      }
       if (editing && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
         endEdit();
@@ -885,6 +936,10 @@
       // dans l'aperçu. Un texte modifiable dedans est sélectionné en plus ; un simple libellé accessible (@aria-label) non.
       var control = event.target.closest && event.target.closest("button,summary,[role=button],[role=tab]");
       if (control && !link) {
+        if (control.form && control.matches("button[type=submit],button:not([type]),input[type=submit]")) {
+          event.preventDefault();
+          submitForm(control.form);
+        }
         if (el && control.contains(el) && hasVisibleBinding(el)) selectElement(el);
         return;
       }

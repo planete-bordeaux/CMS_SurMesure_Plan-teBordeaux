@@ -68,7 +68,8 @@ describe("aperçu visuel", () => {
     expect(csp).toContain("sandbox allow-scripts");
     expect(csp).not.toContain("allow-same-origin");
     expect(csp).toContain("frame-ancestors http://localhost:3000");
-    expect(csp).toContain("connect-src 'none'");
+    // Requêtes des scripts du site (index de recherche…) : seulement vers l'aperçu de ce site, sous son jeton.
+    expect(csp).toContain(`connect-src http://localhost:3000/apercu/${token}/;`);
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     const html = await response.text();
     expect(html).toContain(`href="/apercu/${token}/css/site.css"`);
@@ -82,6 +83,16 @@ describe("aperçu visuel", () => {
     expect(dedicated.headers.get("content-security-policy")).toContain("sandbox allow-scripts allow-same-origin");
     const shared = await preview.previewResponse(request(token, "/fr"), token);
     expect(shared.headers.get("content-security-policy")).not.toContain("allow-same-origin");
+  });
+
+  it("derrière un proxy, connect-src vise l'adresse publique ; un échec n'autorise aucune requête", async () => {
+    const token = preview.signPreviewToken("site-a", actors.editorA.id);
+    const proxied = await preview.previewResponse(
+      new Request(`http://localhost:3000/apercu/${token}/fr`, { headers: { host: "localhost:3000", "x-forwarded-host": "cms.exemple.fr", "x-forwarded-proto": "https" } }),
+      token,
+    );
+    expect(proxied.headers.get("content-security-policy")).toContain(`connect-src https://cms.exemple.fr/apercu/${token}/;`);
+    expect(preview.previewFailure().headers.get("content-security-policy")).toContain("connect-src 'none'");
   });
 
   it("réécrit les feuilles de style et sert les médias du dépôt", async () => {
